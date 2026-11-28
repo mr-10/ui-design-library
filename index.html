@@ -18,7 +18,7 @@
 <meta name="twitter:description" content="Browse, preview and copy 3,805 free MIT-licensed UI elements: buttons, loaders, cards, forms and more. Pure HTML + CSS.">
 <meta name="twitter:image" content="https://mr-10.github.io/ui-design-library/assets/banner.png">
 <link rel="icon" href="assets/site/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/site/style.css?v=5">
+<link rel="stylesheet" href="assets/site/style.css?v=6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -51,6 +51,7 @@
   </label>
   <button class="icon-btn theme-btn" id="themeBtn" aria-label="Toggle dark mode" aria-pressed="false">◐</button>
   <button class="btn pause-btn" id="pauseBtn" aria-label="Pause all animations" aria-pressed="false" title="Pause all animations">⏸ Animations</button>
+  <button class="btn fav-top-btn" id="favTopBtn" aria-label="View favorites" title="Your favorites">♥ Favorites <span class="fav-count" id="favCountBadge" hidden>0</span></button>
 </header>
 
 <div class="shell">
@@ -59,7 +60,21 @@
       <span>Library</span>
       <button class="icon-btn close-btn" id="closeSidebar" aria-label="Close library browser">✕</button>
     </div>
+    <button class="tree-row side-fav-row" id="sideFavRow" aria-label="View favorites">
+      <span class="label">♥ Favorites</span>
+      <span class="count fav-count" id="sideFavCount" hidden>0</span>
+    </button>
     <div class="tree" id="tree" role="tree" aria-label="Categories and elements"></div>
+    <div class="howto" id="howto">
+      <h2>How to use</h2>
+      <ol>
+        <li>Browse or search for an element.</li>
+        <li>Tap a card to preview it live.</li>
+        <li>Copy the HTML &amp; CSS.</li>
+        <li>Paste it into your project.</li>
+      </ol>
+      <p><strong>API:</strong> AI agents can use the <code>ui-design-library-mcp</code> MCP server and the <code>ui-lib</code> CLI. <a href="#/ai-agents">Use with AI agents →</a></p>
+    </div>
   </aside>
   <div class="scrim" id="scrim" aria-hidden="true"></div>
   <main class="view" id="view" tabindex="-1"></main>
@@ -70,6 +85,6 @@
   <button class="btn" id="mobileCopy">⧉ Copy code</button>
 </div>
 
-<script src="assets/site/app.js?v=5"></script>
+<script src="assets/site/app.js?v=6"></script>
 </body>
 </html>

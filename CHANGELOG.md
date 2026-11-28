@@ -2,6 +2,23 @@
 
 All notable changes to the UI Design Library are documented here.
 
+## Unreleased
+
+### Added
+
+- **Favorites.** Any visitor can tap the heart on a grid card or on the
+  preview page to save an element to their own favorites list. The list
+  lives in the browser only (`localStorage`, key `uilib-favorites`) — no
+  login, no server — and survives reloads. A Favorites view (`#/favorites`,
+  linked from the sidebar and a top-bar button with a count badge) lists
+  saved elements with the same cards and tap-to-interact behaviour;
+  un-favoriting from anywhere updates the count at once, and removing the
+  last one shows an empty state.
+- **"How to use" section in the sidebar.** Four short steps (browse,
+  tap to preview, copy the HTML & CSS, paste into your project) plus the
+  API note: the `ui-design-library-mcp` MCP server and the `ui-lib` CLI,
+  linking to the `#/ai-agents` page.
+
 ## 1.0.0 — 2026-11-21
 
 First release of the MCP server and CLI, plus the audit and auto-fit work.

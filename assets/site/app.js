@@ -262,6 +262,60 @@
   var browse = { results: [], shown: 0, loading: false };
   var BATCH = 24;
 
+  /* ---------- favorites (per-visitor, browser only) ----------
+     localStorage key 'uilib-favorites': array of element ids.
+     No login, no server, no account. Favorites survive reloads on the
+     same browser. */
+  var FAV_KEY = 'uilib-favorites';
+  var favSet = (function () {
+    try {
+      var raw = localStorage.getItem(FAV_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return new Set();
+      return new Set(arr.filter(function (x) { return typeof x === 'string'; }));
+    } catch (e) { return new Set(); }
+  })();
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favSet))); } catch (e) {}
+  }
+  function isFav(id) { return favSet.has(id); }
+  function toggleFav(id) {
+    if (favSet.has(id)) favSet.delete(id); else favSet.add(id);
+    saveFavs();
+    updateFavBadges();
+    return favSet.has(id);
+  }
+  function updateFavBadges() {
+    var n = favSet.size;
+    var tb = $('#favCountBadge'); if (tb) { tb.textContent = n; tb.hidden = n === 0; }
+    var sb = $('#sideFavCount'); if (sb) { sb.textContent = n; sb.hidden = n === 0; }
+  }
+  /* Heart button markup for one element record. */
+  function favButtonHTML(rec) {
+    var on = isFav(rec.id);
+    return '<button class="fav-btn" type="button" aria-pressed="' + on + '" aria-label="' +
+      (on ? 'Remove from favorites' : 'Add to favorites') + '">' + (on ? '♥' : '♡') + '</button>';
+  }
+  /* Sync a heart button's glyph/label to its state. Labelled buttons
+     (preview page, class fav-btn-text) keep their text. */
+  function syncFavButton(btn, on) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
+    if (btn.classList.contains('fav-btn-text')) btn.textContent = on ? '♥ Favorited' : '♡ Favorite';
+    else btn.textContent = on ? '♥' : '♡';
+  }
+  /* Wire a heart button: toggles the favorite, never navigates and never
+     activates the card's tap-to-interact shield (stopPropagation keeps
+     the click away from the card meta handler). */
+  function wireFavButton(btn, rec, onToggle) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var on = toggleFav(rec.id);
+      syncFavButton(btn, on);
+      if (onToggle) onToggle(on);
+    });
+  }
+
   function triggerLabel(t) {
     return { 'auto-loop': 'Loop', 'hover': 'Hover', 'click': 'Click', 'focus': 'Focus', 'checked': 'Checked', 'active': 'Active', 'scroll': 'Scroll', 'static': 'Static' }[t] || t;
   }
@@ -305,8 +359,10 @@
     var r = parseHash();
     var parts = r.path.split('/').filter(Boolean);
     syncTopbar();
+    var ftb = $('#favTopBtn'); if (ftb) ftb.classList.toggle('active', parts[0] === 'favorites');
     if (parts.length === 0) { renderHome(); return; }
     if (parts[0] === 'browse') { renderBrowse(r.params); return; }
+    if (parts[0] === 'favorites') { renderFavorites(); return; }
     if (parts[0] === 'ai-agents') { renderAiAgents(); return; }
     if (parts.length >= 2 && CATEGORIES.indexOf(parts[0]) !== -1) { renderPreview(parts[0], parts[1], r.params); return; }
     renderNotFound();
@@ -558,6 +614,94 @@
     if (!count) return;
     count.textContent = 'Showing ' + browse.shown + ' of ' + browse.results.length.toLocaleString('en-US') + ' ' + catLabel(filters.category);
   }
+  /* Build one grid card with the standard behaviour: shield + tap to
+     activate on the preview, footer navigates to the preview page, and
+     a heart button in the footer that toggles the favorite without
+     navigating or activating the card. Shared by the browse grid and
+     the Favorites view. onFavToggle (optional) runs after a toggle. */
+  function createCard(rec, onFavToggle) {
+    var card = el(
+      '<article class="card" tabindex="0" role="link" aria-label="' + esc(rec.name) + ' — ' + esc(rec.category) + ' element, open preview">' +
+        '<div class="preview"><div class="ph">Paused</div>' +
+          '<div class="shield"><span class="hint">Tap to interact</span></div>' +
+          '<span class="active-badge">Interactive</span>' +
+          '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">&lt;/&gt; Get code</a></div>' +
+        '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
+        '<div class="by">by ' + esc(rec.author) + ' · ' + esc(rec.category) + '</div>' +
+        '<div class="meta-row"><span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
+        '<span class="meta-actions">' + favButtonHTML(rec) +
+        '<button class="btn small open-btn" type="button">Open ↗</button></span></div></div>' +
+      '</article>');
+    /* Preview area: tap to activate (interact), never navigates.
+       Footer / Open button: navigate to the preview page. */
+    card.querySelector('.shield').addEventListener('click', function (e) {
+      e.stopPropagation();
+      activateCard(card);
+    });
+    card.querySelector('.meta').addEventListener('click', function () { go('#/' + rec.category + '/' + rec.id); });
+    card.addEventListener('keydown', function (e) {
+      if (e.target !== card) return; // a button inside the card handles its own keys
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('#/' + rec.category + '/' + rec.id); }
+    });
+    var favBtn = card.querySelector('.fav-btn');
+    if (favBtn) wireFavButton(favBtn, rec, onFavToggle);
+    var holder = card.querySelector('.preview');
+    holder._rec = rec;
+    cardObserver().observe(card);
+    return card;
+  }
+
+  /* ---------- favorites view ---------- */
+  function renderFavorites() {
+    document.title = 'Favorites — UI Design Library';
+    var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
+    view.innerHTML =
+      '<div class="browse-head"><h1>♥ Favorites</h1><span class="result-count" id="favCount">Loading…</span></div>' +
+      '<div class="grid" id="grid"></div>';
+    document.querySelectorAll('.tree-row').forEach(function (r) { r.classList.remove('active'); });
+    var fr = $('#sideFavRow'); if (fr) fr.classList.add('active');
+    var grid = $('#grid');
+    var countEl = $('#favCount');
+    loadAllCategories().then(function () {
+      var favs = allElements().filter(function (e) { return isFav(e.id); });
+      /* Drop ids that no longer exist in the data, so the count stays honest. */
+      var found = {};
+      favs.forEach(function (e) { found[e.id] = true; });
+      var pruned = false;
+      Array.from(favSet).forEach(function (id) { if (!found[id]) { favSet.delete(id); pruned = true; } });
+      if (pruned) { saveFavs(); updateFavBadges(); }
+      /* Keep the order the visitor saved them in. */
+      var order = {};
+      Array.from(favSet).forEach(function (id, i) { order[id] = i; });
+      favs.sort(function (a, b) { return (order[a.id] || 0) - (order[b.id] || 0); });
+      if (!favs.length) { showFavEmpty(); return; }
+      var frag = document.createDocumentFragment();
+      favs.forEach(function (rec) {
+        var card = createCard(rec, function (on) {
+          if (on) return; // only un-favorite removes the card here
+          cardObserver().unobserve(card);
+          if (activeCard === card) deactivateCard(card);
+          card.remove();
+          updateFavCount();
+          if (!grid.querySelectorAll('.card').length) showFavEmpty();
+        });
+        frag.appendChild(card);
+      });
+      grid.appendChild(frag);
+      updateFavCount();
+    }).catch(function () {
+      countEl.textContent = 'Could not load the library data. Please reload the page.';
+    });
+    function updateFavCount() {
+      var n = grid.querySelectorAll('.card').length;
+      countEl.textContent = n + (n === 1 ? ' saved' : ' saved');
+    }
+    function showFavEmpty() {
+      countEl.textContent = '0 saved';
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>No favorites yet</h2><p>Tap the heart on any element to save it here.</p><p><a href="#/browse">Browse all elements</a></p></div>';
+    }
+  }
+
   function renderBatch() {
     var grid = $('#grid');
     if (!grid || browse.loading) return;
@@ -571,34 +715,7 @@
     }
     if (!next.length) { if (lm) lm.disabled = browse.shown >= browse.results.length; return; }
     var frag = document.createDocumentFragment();
-    next.forEach(function (rec) {
-      var card = el(
-        '<article class="card" tabindex="0" role="link" aria-label="' + esc(rec.name) + ' — ' + esc(rec.category) + ' element, open preview">' +
-          '<div class="preview"><div class="ph">Paused</div>' +
-            '<div class="shield"><span class="hint">Tap to interact</span></div>' +
-            '<span class="active-badge">Interactive</span>' +
-            '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">&lt;/&gt; Get code</a></div>' +
-          '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
-          '<div class="by">by ' + esc(rec.author) + ' · ' + esc(rec.category) + '</div>' +
-          '<div class="meta-row"><span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
-          '<button class="btn small open-btn" type="button">Open ↗</button></div></div>' +
-        '</article>');
-      /* Preview area: tap to activate (interact), never navigates.
-         Footer / Open button: navigate to the preview page. */
-      card.querySelector('.shield').addEventListener('click', function (e) {
-        e.stopPropagation();
-        activateCard(card);
-      });
-      card.querySelector('.meta').addEventListener('click', function () { go('#/' + rec.category + '/' + rec.id); });
-      card.addEventListener('keydown', function (e) {
-        if (e.target !== card) return; // a button inside the card handles its own keys
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('#/' + rec.category + '/' + rec.id); }
-      });
-      var holder = card.querySelector('.preview');
-      holder._rec = rec;
-      cardObserver().observe(card);
-      frag.appendChild(card);
-    });
+    next.forEach(function (rec) { frag.appendChild(createCard(rec)); });
     grid.appendChild(frag);
     browse.shown += next.length;
     updateCount();
@@ -682,6 +799,9 @@
     $('#menuBtn').addEventListener('click', openDrawer);
     $('#closeSidebar').addEventListener('click', closeDrawer);
     $('#scrim').addEventListener('click', closeDrawer);
+    $('#favTopBtn').addEventListener('click', function () { go('#/favorites'); });
+    $('#sideFavRow').addEventListener('click', function () { go('#/favorites'); closeDrawer(); });
+    updateFavBadges();
   }
   function openDrawer() {
     $('#sidebar').classList.add('open');
@@ -952,6 +1072,7 @@
       '<div class="preview-head"><h1>' + esc(rec.name) + '</h1>' +
         '<span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
         '<span class="author">by ' + esc(rec.author) + '</span>' +
+        '<button class="btn small fav-btn-text" id="favBtn" type="button" aria-pressed="' + (isFav(rec.id) ? 'true' : 'false') + '">' + (isFav(rec.id) ? '♥ Favorited' : '♡ Favorite') + '</button>' +
         '<span class="nav-arrows">' +
           '<button class="btn small" id="prevBtn"' + (prev ? '' : ' disabled') + '>← Previous</button>' +
           '<button class="btn small" id="nextBtn"' + (next ? '' : ' disabled') + '>Next →</button>' +
@@ -1001,6 +1122,9 @@
 
     if (prev) $('#prevBtn').addEventListener('click', function () { go('#/' + rec.category + '/' + prev.id); });
     if (next) $('#nextBtn').addEventListener('click', function () { go('#/' + rec.category + '/' + next.id); });
+
+    var favBtn = $('#favBtn');
+    if (favBtn) wireFavButton(favBtn, rec);
 
     mountStageFrame();
     wirePreviewControls();

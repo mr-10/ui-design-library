@@ -357,6 +357,41 @@ html[data-theme="dark"] .tok-num { color: #fbbf24; }
   .mobilebar.show { display: flex; }
   .preview-head .nav-arrows { margin-left: 0; }
 }
+/* ---------- favorites ---------- */
+.fav-top-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12.5px; }
+.fav-top-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.fav-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--accent); color: var(--accent-text);
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+/* display:inline-flex above beats the UA [hidden] rule, so hide explicitly. */
+.fav-count[hidden] { display: none; }
+.side-fav-row { font-weight: 600; margin: 2px 0 6px; }
+.side-fav-row .label { color: var(--text); }
+/* Heart button on a grid card. Lives in the card footer, outside the
+   preview shield, so it works without activating the card. */
+.meta-actions { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.fav-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  border-radius: var(--radius-sm); width: 28px; height: 28px; font-size: 15px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.fav-btn:hover { border-color: #e11d48; color: #e11d48; }
+.fav-btn[aria-pressed="true"] { color: #e11d48; border-color: #e11d48; background: #fff1f2; }
+html[data-theme="dark"] .fav-btn[aria-pressed="true"] { background: #4c0519; }
+/* Labelled heart button on the preview page. */
+.fav-btn-text[aria-pressed="true"] { color: #e11d48; border-color: #e11d48; background: #fff1f2; }
+html[data-theme="dark"] .fav-btn-text[aria-pressed="true"] { background: #4c0519; }
+/* "How to use" section at the bottom of the sidebar. */
+.howto { border-top: 1px solid var(--border); margin-top: 12px; padding: 14px 12px 24px; font-size: 13.5px; }
+.howto h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+.howto ol { margin: 0 0 10px; padding-left: 20px; }
+.howto li { margin: 3px 0; }
+.howto p { margin: 8px 0 0; color: var(--muted); }
+.howto code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
