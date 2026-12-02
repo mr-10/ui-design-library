@@ -218,6 +218,14 @@ Contributions are welcome! To add a design:
 
 Found a broken demo or a wrong credit? Open an issue and it will be fixed.
 
+## Curated designs
+
+Hand-picked full designs (not Uiverse elements), each in its own folder with a README and preview.
+
+| Name | Category | Description | Tags | Link |
+| --- | --- | --- | --- | --- |
+| [eCommUIUX](dashboards/ecommuiux-admin-dashboard/) | dashboards | Ecommerce & Inventory AI admin dashboard, Bootstrap 5, green light + dark theme | admin, dashboard, ecommerce, inventory, bootstrap-5, dark-mode | [ThemeForest](https://themeforest.net/item/admin9-responsive-admin-html-bootstrap-template/17967647) |
+
 ## 📄 License
 
 This library is released under the **MIT License** — free to use, copy, modify, and share, for personal and commercial projects. See [UIVERSE-LICENSE.md](UIVERSE-LICENSE.md) for the full note.
