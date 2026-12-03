@@ -225,6 +225,7 @@ Hand-picked full designs (not Uiverse elements), each in its own folder with a R
 | Name | Category | Description | Tags | Link |
 | --- | --- | --- | --- | --- |
 | [eCommUIUX](dashboards/ecommuiux-admin-dashboard/) | dashboards | Ecommerce & Inventory AI admin dashboard, Bootstrap 5, green light + dark theme | admin, dashboard, ecommerce, inventory, bootstrap-5, dark-mode | [ThemeForest](https://themeforest.net/item/admin9-responsive-admin-html-bootstrap-template/17967647) |
+| [Qine Design — Bottom Navigation](navigation/qine-design-bottom-navigation/) | navigation | 8 bottom navigation bar styles — black pill bars on warm cream, amber accent for the active / primary action | bottom-navigation, navigation, pill, tab-bar, mobile, icons, amber-accent, dark, minimal | Shared by Rakibul (screenshot) — design by Qine Design |
 
 ## 📄 License
 
