@@ -16,6 +16,37 @@
   }
   function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 
+  /* One line-icon set (lucide-style paths, 1.5 stroke, currentColor).
+     Sized by the .icon class in style.css. */
+  var ICON_PATHS = {
+    heart: '<path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.7 0 3.2.9 4 2.2C12.8 5.9 14.3 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9Z"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    check: '<path d="m4.5 12.5 5 5 10-11"/>',
+    code: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4"/>',
+    open: '<path d="M7 17 17 7M9 7h8v8"/>',
+    prev: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+    next: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+    download: '<path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 19h16"/>',
+    expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    play: '<path d="m7 4.5 12 7.5-12 7.5Z"/>',
+    moon: '<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>'
+  };
+  function icon(name) {
+    return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (ICON_PATHS[name] || '') + '</svg>';
+  }
+  /* Display name for a category slug: 'toggle-switches' -> 'Toggle switches'. */
+  function catName(c) {
+    var s = String(c).replace(/-/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   var view = $('#view');
   var manifest = null;
   var catCache = {};      // category -> {category, count, elements}
@@ -294,15 +325,14 @@
   function favButtonHTML(rec) {
     var on = isFav(rec.id);
     return '<button class="fav-btn" type="button" aria-pressed="' + on + '" aria-label="' +
-      (on ? 'Remove from favorites' : 'Add to favorites') + '">' + (on ? '♥' : '♡') + '</button>';
+      (on ? 'Remove from favorites' : 'Add to favorites') + '">' + icon('heart') + '</button>';
   }
   /* Sync a heart button's glyph/label to its state. Labelled buttons
      (preview page, class fav-btn-text) keep their text. */
   function syncFavButton(btn, on) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
-    if (btn.classList.contains('fav-btn-text')) btn.textContent = on ? '♥ Favorited' : '♡ Favorite';
-    else btn.textContent = on ? '♥' : '♡';
+    if (btn.classList.contains('fav-btn-text')) btn.innerHTML = icon('heart') + (on ? 'Favorited' : 'Favorite');
   }
   /* Wire a heart button: toggles the favorite, never navigates and never
      activates the card's tap-to-interact shield (stopPropagation keeps
@@ -319,7 +349,7 @@
   function triggerLabel(t) {
     return { 'auto-loop': 'Loop', 'hover': 'Hover', 'click': 'Click', 'focus': 'Focus', 'checked': 'Checked', 'active': 'Active', 'scroll': 'Scroll', 'static': 'Static' }[t] || t;
   }
-  function catLabel(c) { return c === 'all' ? 'elements' : c; }
+  function catLabel(c) { return c === 'all' ? 'elements' : c.replace(/-/g, ' '); }
 
   function applyFilters(list) {
     var q = filters.q.trim().toLowerCase();
@@ -371,7 +401,7 @@
   window.addEventListener('hashchange', route);
 
   function renderNotFound() {
-    view.innerHTML = '<div class="empty-state"><h1>Not found</h1><p>That page does not exist.</p><p><a href="#/browse">Browse all elements</a></p></div>';
+    view.innerHTML = '<div class="empty-state"><h1>Not found</h1><p>That page does not exist.</p><p><a class="btn" href="#/browse">Browse all elements</a></p></div>';
     document.title = 'Not found — UI Design Library';
   }
 
@@ -391,7 +421,7 @@
         '<h2>1. Add the server</h2>' +
         '<p>Copy this config into your client:</p>' +
         '<pre class="cfg" id="mcpCfg">' + esc(MCP_CONFIG) + '</pre>' +
-        '<p><button class="btn small" id="copyCfgBtn">⧉ Copy config</button></p>' +
+        '<p><button class="btn small" id="copyCfgBtn">' + icon('copy') + 'Copy config</button></p>' +
         '<h3>Claude Desktop</h3><p>Paste it into your Claude Desktop config file (<code>claude_desktop_config.json</code>), then restart Claude Desktop.</p>' +
         '<h3>Claude Code</h3><p>Or run this once in your terminal:</p>' +
         '<pre class="cfg">claude mcp add ui-design-library -- npx -y ui-design-library-mcp</pre>' +
@@ -418,21 +448,20 @@
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
     view.innerHTML =
       '<section class="hero">' +
-        '<h1>Copy-paste UI elements for the <em>modern web</em></h1>' +
-        '<p>Buttons, loaders, cards, forms and more — free, open source, ready to ship.</p>' +
-        '<span class="total"><b id="homeTotal">…</b> elements · MIT licensed · pure HTML + CSS</span>' +
-        '<div class="hero-cta"><a class="btn primary" href="#/browse">Browse all elements</a>' +
+        '<h1>A catalogue of UI elements you can copy and paste</h1>' +
+        '<p>Buttons, loaders, cards, forms, toggles and more, each one running live in your browser. Open an element, copy its HTML and CSS, and drop it into your project.</p>' +
+        '<p class="hero-meta"><b id="homeTotal">…</b> elements · MIT licensed · Pure HTML + CSS</p>' +
+        '<div class="hero-cta"><a class="btn primary" href="#/browse">Browse elements</a>' +
         '<a class="btn" href="https://github.com/mr-10/ui-design-library" target="_blank" rel="noopener">View on GitHub</a></div>' +
       '</section>' +
-      '<h2 class="strip-title">Fresh from the library</h2>' +
-      '<p class="strip-sub">Click any element to see it run.</p>' +
+      '<h2 class="strip-title">From the catalogue</h2>' +
+      '<p class="strip-sub">A few elements, running as they will in your page. Open one to copy its code.</p>' +
       '<div class="strip" id="strip"><p class="tree-loading">Loading previews…</p></div>' +
       '<div class="steps">' +
-        '<div class="step"><span class="num">1</span><h3>Browse</h3><p>Find the element you need by category, trigger, or tag.</p></div>' +
-        '<div class="step"><span class="num">2</span><h3>Copy</h3><p>One click copies clean HTML and CSS — no setup, no JavaScript.</p></div>' +
-        '<div class="step"><span class="num">3</span><h3>Paste. Ship.</h3><p>Drop it into your project, tweak the colors, and go live.</p></div>' +
-      '</div>' +
-      '<p class="home-foot">Made with care by <a href="https://github.com/mr-10" target="_blank" rel="noopener">Rakibul Hasan</a> · Elements by the <a href="https://uiverse.io" target="_blank" rel="noopener">Uiverse</a> community, MIT licensed. · <a href="#/ai-agents">Use with AI agents (MCP)</a></p>';
+        '<div class="step"><span class="num">01</span><h3>Browse</h3><p>Find an element by category, trigger or tag, and try it live on the card.</p></div>' +
+        '<div class="step"><span class="num">02</span><h3>Copy</h3><p>Copy the HTML and CSS in one click, or copy a ready-made prompt for your AI tool.</p></div>' +
+        '<div class="step"><span class="num">03</span><h3>Paste</h3><p>Drop it into your project and adjust the colors to match your own design.</p></div>' +
+      '</div>';
     loadManifest().then(function (m) {
       var t = $('#homeTotal'); if (t) t.textContent = m.total.toLocaleString('en-US');
     });
@@ -448,7 +477,7 @@
           '<a class="strip-card" href="#/' + rec.category + '/' + rec.id + '">' +
             '<div class="preview"></div>' +
             '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
-            '<div class="by">by ' + esc(rec.author) + ' · ' + esc(rec.category) + '</div></div>' +
+            '<div class="by">by ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div></div>' +
           '</a>');
         strip.appendChild(card);
         attachPreview(card.querySelector('.preview'), rec);
@@ -550,7 +579,7 @@
       '<div class="browse-head"><h1>Browse elements</h1><span class="result-count" id="resultCount">Loading…</span></div>' +
       '<div class="browse-controls">' +
         '<select id="catSelect" aria-label="Filter by category"><option value="all">All categories</option>' +
-          CATEGORIES.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('') +
+          CATEGORIES.map(function (c) { return '<option value="' + c + '">' + catName(c) + '</option>'; }).join('') +
         '</select>' +
         '<select id="sortSelect" aria-label="Sort elements">' +
           '<option value="random">Sort: Random</option><option value="az">Sort: A to Z</option><option value="category">Sort: by category</option>' +
@@ -566,7 +595,7 @@
       m.categories.forEach(function (c) { counts[c.name] = c.count; });
       Array.prototype.forEach.call(sel.options, function (o) {
         if (o.value === 'all') o.textContent = 'All categories (' + m.total.toLocaleString('en-US') + ')';
-        else if (counts[o.value] != null) o.textContent = o.value + ' (' + counts[o.value].toLocaleString('en-US') + ')';
+        else if (counts[o.value] != null) o.textContent = catName(o.value) + ' (' + counts[o.value].toLocaleString('en-US') + ')';
       });
     });
     $('#sortSelect').value = filters.sort;
@@ -635,13 +664,13 @@
         '<div class="preview"><div class="ph">Paused</div>' +
           '<div class="shield"><span class="hint">Tap to interact</span></div>' +
           '<span class="active-badge">Interactive</span>' +
-          '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">&lt;/&gt; Get code</a></div>' +
+          '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">' + icon('code') + 'Get code</a></div>' +
         '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
-        '<div class="by">by ' + esc(rec.author) + ' · ' + esc(rec.category) + '</div>' +
+        '<div class="by">by ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div>' +
         '<div class="meta-row"><span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
         '<span class="meta-actions">' + favButtonHTML(rec) +
-        '<button class="btn small prompt-btn" type="button" title="Copy an AI Studio-ready prompt for this design">⧉ Prompt</button>' +
-        '<button class="btn small open-btn" type="button">Open ↗</button></span></div></div>' +
+        '<button class="btn small prompt-btn" type="button" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + 'Prompt</button>' +
+        '<button class="btn small open-btn" type="button">Open' + icon('open') + '</button></span></div></div>' +
       '</article>');
     /* Preview area: tap to activate (interact), never navigates.
        Footer / Open button: navigate to the preview page. */
@@ -669,7 +698,7 @@
     document.title = 'Favorites — UI Design Library';
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
     view.innerHTML =
-      '<div class="browse-head"><h1>♥ Favorites</h1><span class="result-count" id="favCount">Loading…</span></div>' +
+      '<div class="browse-head"><h1>Favorites</h1><span class="result-count" id="favCount">Loading…</span></div>' +
       '<div class="grid" id="grid"></div>';
     document.querySelectorAll('.tree-row').forEach(function (r) { r.classList.remove('active'); });
     var fr = $('#sideFavRow'); if (fr) fr.classList.add('active');
@@ -711,7 +740,7 @@
     }
     function showFavEmpty() {
       countEl.textContent = '0 saved';
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>No favorites yet</h2><p>Tap the heart on any element to save it here.</p><p><a href="#/browse">Browse all elements</a></p></div>';
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>No favorites yet</h2><p>Tap the heart on any element to save it here.</p><p><a class="btn" href="#/browse">Browse all elements</a></p></div>';
     }
   }
 
@@ -750,7 +779,7 @@
       var ts = $('#tagSelect');
       m.topTags.forEach(function (t) {
         var o = document.createElement('option');
-        o.value = t.tag; o.textContent = t.tag + ' (' + t.count + ')';
+        o.value = t.tag; o.textContent = t.tag + ' (' + t.count.toLocaleString('en-US') + ')';
         ts.appendChild(o);
       });
       ts.value = filters.tag;
@@ -783,6 +812,7 @@
     function applyTheme(t) {
       document.documentElement.setAttribute('data-theme', t);
       themeBtn.setAttribute('aria-pressed', t === 'dark' ? 'true' : 'false');
+      themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon');
       try { localStorage.setItem('uilib-theme', t); } catch (e) {}
     }
     var saved = null;
@@ -801,7 +831,7 @@
       window.__uilibPaused = p;
       if (!pauseBtn) return;
       pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
-      pauseBtn.textContent = p ? '▶ Animations' : '⏸ Animations';
+      pauseBtn.innerHTML = icon(p ? 'play' : 'pause') + 'Animations';
       pauseBtn.title = p ? 'Resume all animations' : 'Pause all animations';
       postToAllFrames('setPaused', { paused: p });
     }
@@ -852,7 +882,7 @@
       m.categories.forEach(function (c) {
         var wrap = el('<div class="tree-node"></div>');
         var row = el('<button class="tree-row" role="treeitem" aria-expanded="false" data-cat="' + c.name + '">' +
-          '<span class="caret">▶</span><span class="label">' + esc(c.name) + '</span>' +
+          '<span class="caret">' + icon('chevron') + '</span><span class="label">' + esc(catName(c.name)) + '</span>' +
           '<span class="count">' + c.count.toLocaleString('en-US') + '</span></button>');
         var kids = el('<div class="tree-children" hidden></div>');
         row.addEventListener('click', function () {
@@ -877,7 +907,7 @@
   function elementNode(rec) {
     var wrap = el('<div class="tree-node"></div>');
     var row = el('<button class="tree-row" role="treeitem" aria-expanded="false" data-el="' + rec.id + '">' +
-      '<span class="caret">▶</span><span class="label">' + esc(rec.name) + '</span></button>');
+      '<span class="caret">' + icon('chevron') + '</span><span class="label">' + esc(rec.name) + '</span></button>');
     var kids = el('<div class="tree-children" hidden></div>');
     row.addEventListener('click', function (e) {
       if (e.target.closest('.caret')) {
@@ -889,7 +919,7 @@
           kids._loaded = true;
           rec.files.forEach(function (f) {
             var tab = f === 'index.html' ? 'html' : f === 'styles.css' ? 'css' : f === 'README.md' ? 'readme' : (f.endsWith('.js') ? 'js' : 'all');
-            var fr = el('<button class="tree-row" data-file="' + esc(f) + '"><span class="file-ico">◦</span><span class="label">' + esc(f) + '</span></button>');
+            var fr = el('<button class="tree-row" data-file="' + esc(f) + '"><span class="file-ico">' + icon('file') + '</span><span class="label">' + esc(f) + '</span></button>');
             fr.addEventListener('click', function (ev) {
               ev.stopPropagation();
               go('#/' + rec.category + '/' + rec.id + '?tab=' + tab);
@@ -938,9 +968,9 @@
   /* ---------- copy ---------- */
   function copyText(text, btn) {
     var done = function () {
-      var old = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = old; }, 2000);
+      var old = btn.innerHTML;
+      btn.innerHTML = icon('check') + 'Copied';
+      setTimeout(function () { btn.innerHTML = old; }, 2000);
     };
     var fallback = function () {
       var ta = document.createElement('textarea');
@@ -1107,19 +1137,19 @@
     previewState = { rec: rec, catData: catData, idx: idx, bg: 'dark', fitMode: 'fit', tab: tab, iframe: null, files: {} };
 
     view.innerHTML =
-      '<div class="crumb"><a href="#/">Home</a> / <a href="#/browse?cat=' + rec.category + '">' + esc(rec.category) + '</a> / ' + esc(rec.name) + '</div>' +
+      '<div class="crumb"><a href="#/">Home</a> / <a href="#/browse?cat=' + rec.category + '">' + esc(catName(rec.category)) + '</a> / ' + esc(rec.name) + '</div>' +
       '<div class="preview-head"><h1>' + esc(rec.name) + '</h1>' +
         '<span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
         '<span class="author">by ' + esc(rec.author) + '</span>' +
-        '<button class="btn small fav-btn-text" id="favBtn" type="button" aria-pressed="' + (isFav(rec.id) ? 'true' : 'false') + '">' + (isFav(rec.id) ? '♥ Favorited' : '♡ Favorite') + '</button>' +
+        '<button class="btn small fav-btn-text" id="favBtn" type="button" aria-pressed="' + (isFav(rec.id) ? 'true' : 'false') + '">' + icon('heart') + (isFav(rec.id) ? 'Favorited' : 'Favorite') + '</button>' +
         '<span class="nav-arrows">' +
-          '<button class="btn small" id="prevBtn"' + (prev ? '' : ' disabled') + '>← Previous</button>' +
-          '<button class="btn small" id="nextBtn"' + (next ? '' : ' disabled') + '>Next →</button>' +
+          '<button class="btn small" id="prevBtn"' + (prev ? '' : ' disabled') + '>' + icon('prev') + 'Previous</button>' +
+          '<button class="btn small" id="nextBtn"' + (next ? '' : ' disabled') + '>Next' + icon('next') + '</button>' +
         '</span></div>' +
       '<div class="preview-layout">' +
       '<div class="stage-wrap">' +
         '<div class="stage-toolbar">' +
-          '<button class="btn primary" id="resetBtn">↻ Reset</button>' +
+          '<button class="btn primary" id="resetBtn">' + icon('reset') + 'Reset</button>' +
           '<span class="spacer"></span>' +
           '<span class="seg" id="bgSeg" role="group" aria-label="Stage background">' +
             '<button data-bg="light">Light</button><button data-bg="dark" class="active">Dark</button><button data-bg="checkered">Checkered</button>' +
@@ -1127,14 +1157,14 @@
           '<span class="seg" id="fitSeg" role="group" aria-label="Preview size">' +
             '<button data-fit="fit" class="active">Fit</button><button data-fit="actual">100%</button>' +
           '</span>' +
-          '<button class="btn" id="fsBtn">⛶ Fullscreen</button>' +
+          '<button class="btn" id="fsBtn">' + icon('expand') + 'Fullscreen</button>' +
         '</div>' +
         '<div class="stage bg-dark" id="stage">' +
           '<div id="stageFrame" style="width:100%;height:100%"></div>' +
           '<div class="stage-hex" id="stageHex">#212121</div>' +
         '</div>' +
         '<div class="stage-meta">' +
-          '<p class="live-note">This is a live component. Hover it, click it, type in it.</p>' +
+          '<p class="live-note">Live preview — hover, click or type to try it.</p>' +
           '<p><span class="label">How it works:</span> ' + esc(rec.description) + ' ' + esc(rec.howItWorks) + '</p>' +
         '</div>' +
       '</div>' +
@@ -1145,18 +1175,18 @@
           '</div>' +
           '<div class="code-actions">' +
             '<label class="wrap-toggle"><input type="checkbox" id="wrapToggle"> Wrap</label>' +
-            '<button class="btn small" id="copyTabBtn">⧉ Copy</button>' +
+            '<button class="btn small" id="copyTabBtn">' + icon('copy') + 'Copy</button>' +
           '</div>' +
         '</div>' +
         '<div class="code-view" id="codeView"><pre><code id="codeContent">Loading code…</code></pre></div>' +
       '</div>' +
       '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' +
-        '<button class="btn primary" id="copyAllBtn">⧉ Copy all code</button>' +
-        '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">⧉ Copy prompt</button>' +
-        '<button class="btn" id="dlBtn">⬇ Download index.html</button>' +
-        '<button class="btn" id="openBtn">↗ Open in new tab</button>' +
-        '<a class="btn" id="ghBtn" href="' + REPO + '/tree/main/' + rec.path + '" target="_blank" rel="noopener">View on GitHub</a>' +
+      '<div class="preview-actions">' +
+        '<button class="btn primary" id="copyAllBtn">' + icon('copy') + 'Copy all code</button>' +
+        '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + 'Copy prompt</button>' +
+        '<button class="btn" id="dlBtn">' + icon('download') + 'Download index.html</button>' +
+        '<button class="btn" id="openBtn">' + icon('open') + 'Open in new tab</button>' +
+        '<a class="btn" id="ghBtn" href="' + REPO + '/tree/main/' + rec.path + '" target="_blank" rel="noopener">View on GitHub' + icon('open') + '</a>' +
       '</div>' +
       '<p class="credit">By <strong>' + esc(rec.author) + '</strong> · Original on <a href="' + esc(rec.link) + '" target="_blank" rel="noopener">Uiverse.io</a> · MIT License — free for personal and commercial use.</p>';
 
