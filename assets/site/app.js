@@ -329,7 +329,8 @@
       if (filters.tag !== 'all' && e.tags.indexOf(filters.tag) === -1) return false;
       if (q) {
         var hay = (e.name + ' ' + e.author + ' ' + e.category + ' ' + e.tags.join(' ') + ' ' + e.description).toLowerCase();
-        if (hay.indexOf(q) === -1) return false;
+        var terms = q.split(/\s+/);
+        for (var ti = 0; ti < terms.length; ti++) if (hay.indexOf(terms[ti]) === -1) return false;
       }
       return true;
     });
@@ -559,6 +560,15 @@
       '<div class="sentinel" id="sentinel"></div>' +
       '<div class="load-more-wrap"><button class="btn" id="loadMore">Load more</button></div>';
     $('#catSelect').value = filters.category;
+    loadManifest().then(function (m) {
+      var sel = $('#catSelect'); if (!sel) return;
+      var counts = {};
+      m.categories.forEach(function (c) { counts[c.name] = c.count; });
+      Array.prototype.forEach.call(sel.options, function (o) {
+        if (o.value === 'all') o.textContent = 'All categories (' + m.total.toLocaleString('en-US') + ')';
+        else if (counts[o.value] != null) o.textContent = o.value + ' (' + counts[o.value].toLocaleString('en-US') + ')';
+      });
+    });
     $('#sortSelect').value = filters.sort;
     $('#catSelect').addEventListener('change', function () { filters.category = this.value; updateBrowseUrl(); refreshBrowse(); });
     $('#sortSelect').addEventListener('change', function () { filters.sort = this.value; updateBrowseUrl(); refreshBrowse(); });
@@ -630,6 +640,7 @@
         '<div class="by">by ' + esc(rec.author) + ' · ' + esc(rec.category) + '</div>' +
         '<div class="meta-row"><span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
         '<span class="meta-actions">' + favButtonHTML(rec) +
+        '<button class="btn small prompt-btn" type="button" title="Copy an AI Studio-ready prompt for this design">⧉ Prompt</button>' +
         '<button class="btn small open-btn" type="button">Open ↗</button></span></div></div>' +
       '</article>');
     /* Preview area: tap to activate (interact), never navigates.
@@ -645,6 +656,8 @@
     });
     var favBtn = card.querySelector('.fav-btn');
     if (favBtn) wireFavButton(favBtn, rec, onFavToggle);
+    var promptBtn = card.querySelector('.prompt-btn');
+    if (promptBtn) wirePromptButton(promptBtn, rec);
     var holder = card.querySelector('.preview');
     holder._rec = rec;
     cardObserver().observe(card);
@@ -896,6 +909,32 @@
 
   /* ---------- preview page ---------- */
 
+  /* ---------- copy-prompt (AI Studio-ready) ---------- */
+  function designPrompt(rec) {
+    var lines = [
+      'Recreate this UI element in my project, matching it as closely as possible:',
+      '',
+      'Design: ' + rec.name,
+      'Category: ' + rec.category,
+      'Description: ' + (rec.description || ''),
+    ];
+    if (rec.howItWorks) lines.push('How it works: ' + rec.howItWorks);
+    if (rec.colors && rec.colors.length) lines.push('Colors: ' + rec.colors.join(', '));
+    if (rec.fonts && rec.fonts.length) lines.push('Fonts: ' + rec.fonts.join(', '));
+    if (rec.tags && rec.tags.length) lines.push('Tags: ' + rec.tags.join(', '));
+    lines.push('Source: ' + (rec.link || (REPO + '/tree/main/' + rec.path)));
+    lines.push('Library entry: ' + REPO + '/tree/main/' + rec.path);
+    lines.push('');
+    lines.push('Strict guard: Do not change the page structure, layout, design, colours, fonts, or any section not named in this task. Keep the site\'s current structure and design exactly as they are — apply ONLY this element, exactly as described above.');
+    return lines.join('\n');
+  }
+  function wirePromptButton(btn, rec) {
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      copyText(designPrompt(rec), btn);
+    });
+  }
+
   /* ---------- copy ---------- */
   function copyText(text, btn) {
     var done = function () {
@@ -1114,6 +1153,7 @@
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px">' +
         '<button class="btn primary" id="copyAllBtn">⧉ Copy all code</button>' +
+        '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">⧉ Copy prompt</button>' +
         '<button class="btn" id="dlBtn">⬇ Download index.html</button>' +
         '<button class="btn" id="openBtn">↗ Open in new tab</button>' +
         '<a class="btn" id="ghBtn" href="' + REPO + '/tree/main/' + rec.path + '" target="_blank" rel="noopener">View on GitHub</a>' +
@@ -1125,6 +1165,8 @@
 
     var favBtn = $('#favBtn');
     if (favBtn) wireFavButton(favBtn, rec);
+    var copyPromptBtn = $('#copyPromptBtn');
+    if (copyPromptBtn) wirePromptButton(copyPromptBtn, rec);
 
     mountStageFrame();
     wirePreviewControls();
