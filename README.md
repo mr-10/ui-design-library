@@ -227,6 +227,7 @@ Hand-picked full designs (not Uiverse elements), each in its own folder with a R
 | [eCommUIUX](dashboards/ecommuiux-admin-dashboard/) | dashboards | Ecommerce & Inventory AI admin dashboard, Bootstrap 5, green light + dark theme | admin, dashboard, ecommerce, inventory, bootstrap-5, dark-mode | [ThemeForest](https://themeforest.net/item/admin9-responsive-admin-html-bootstrap-template/17967647) |
 | [GradientDeck UI](design-systems/gradientdeck-ui/) | design-systems | 1,295 DESIGN.md files from real websites — copy one into your repo and an AI agent builds with its colors, type and rules; free, no account | design-system, design-md, ai-agents, design-tokens, colors, typography, reference, free | [GradientDeck UI](https://ui.gradientdeck.com/) |
 | [Qine Design — Bottom Navigation](navigation/qine-design-bottom-navigation/) | navigation | 8 bottom navigation bar styles — black pill bars on warm cream, amber accent for the active / primary action | bottom-navigation, navigation, pill, tab-bar, mobile, icons, amber-accent, dark, minimal | Shared by Rakibul (screenshot) — design by Qine Design |
+| [unslop](design-systems/unslop/) | design-systems | AI skill that turns vibecoded, AI-looking UI into a designed interface — audits slop, sets a direction from the product, fixes pass by pass | ai-agents, skill, redesign, polish, anti-slop, dashboards, landing-pages, design-review, free | [heydamir/unslop](https://github.com/heydamir/unslop) |
 
 ## 📄 License
 
