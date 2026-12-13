@@ -525,3 +525,42 @@ html[data-theme="dark"] .tok-num { color: #e8b06a; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- feature additions: language, stage swatches, share, recent ---------- */
+.lang-btn { flex: none; font-size: 13px; padding: 0 12px; }
+.card .meta-row { flex-wrap: wrap; row-gap: 8px; }
+.stage-swatches { display: inline-flex; align-items: center; gap: 4px; }
+.swatch {
+  width: 24px; height: 24px; padding: 0; flex: none;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  transition: border-color .15s var(--ease), transform .15s var(--ease);
+}
+.swatch:hover { transform: scale(1.08); }
+.swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.color-pick {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface); cursor: pointer;
+  color: var(--muted); position: relative; overflow: hidden; flex: none;
+}
+.color-pick:hover { color: var(--text); background: var(--surface-2); }
+.color-pick input[type="color"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer; padding: 0; border: 0;
+}
+.stage.bg-custom { background-image: none; }
+.head-actions { margin-left: auto; display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.shared-note {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+  color: var(--text-2); font-size: 14px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+.shared-note p { margin: 0; flex: 1; min-width: 220px; }
+.strip-card img.preview-img {
+  width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+  border-bottom: 1px solid var(--border); background: var(--surface-2);
+}
+.strip-card .added {
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+  font-variant-numeric: tabular-nums; margin-top: 2px;
+}

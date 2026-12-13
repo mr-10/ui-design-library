@@ -43,8 +43,123 @@
   }
   /* Display name for a category slug: 'toggle-switches' -> 'Toggle switches'. */
   function catName(c) {
+    if (lang === 'bn' && CAT_BN[c]) return CAT_BN[c];
     var s = String(c).replace(/-/g, ' ');
     return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+
+  /* ---------- language (EN / Bangla UI chrome) ----------
+     Only the site's own interface text is translated; design names,
+     descriptions and tags stay as they are. Persisted per visitor. */
+  var STRINGS = {
+    en: {
+      search: 'Search elements', all: 'All', hover: 'Hover', click: 'Click', loop: 'Loop',
+      focus: 'Focus', checked: 'Checked', active: 'Active', scroll: 'Scroll', static: 'Static',
+      allTags: 'All tags', animations: 'Animations', favorites: 'Favorites', library: 'Library',
+      howToUse: 'How to use', how1: 'Browse or search for an element.',
+      how2: 'Open a card to preview it live.', how3: 'Copy the HTML and CSS.',
+      how4: 'Paste it into your project.', useAi: 'Use with AI agents',
+      footerBy: 'UI Design Library by', footerElements: 'Elements by the',
+      footerMit: 'community, MIT licensed', footerRedesign: 'Interface redesigned with',
+      reset: 'Reset', copyCode: 'Copy code', copied: 'Copied', copyFailed: 'Copy failed',
+      prompt: 'Prompt', open: 'Open', getCode: 'Get code', tapInteract: 'Tap to interact',
+      interactive: 'Interactive', paused: 'Paused', by: 'by',
+      addFav: 'Add to favorites', removeFav: 'Remove from favorites',
+      favorite: 'Favorite', favorited: 'Favorited',
+      heroTitle: 'A catalogue of UI elements you can copy and paste',
+      heroText: 'Buttons, loaders, cards, forms, toggles and more, each one running live in your browser. Open an element, copy its HTML and CSS, and drop it into your project.',
+      elements: 'elements', mitLicensed: 'MIT licensed', pureHtml: 'Pure HTML + CSS',
+      browseElements: 'Browse elements', viewGithub: 'View on GitHub',
+      recentlyAdded: 'Recently added', recentSub: 'The newest curated designs in the library, newest first.',
+      addedOn: 'Added', fromCatalogue: 'From the catalogue',
+      stripSub: 'A few elements, running as they will in your page. Open one to copy its code.',
+      loadingPreviews: 'Loading previews…',
+      step1T: 'Browse', step1: 'Find an element by category, trigger or tag, and try it live on the card.',
+      step2T: 'Copy', step2: 'Copy the HTML and CSS in one click, or copy a ready-made prompt for your AI tool.',
+      step3T: 'Paste', step3: 'Drop it into your project and adjust the colors to match your own design.',
+      browseTitle: 'Browse elements', loading: 'Loading…', allCategories: 'All categories',
+      sortRandom: 'Sort: Random', sortAz: 'Sort: A to Z', sortCategory: 'Sort: by category',
+      loadMore: 'Load more', showing: 'Showing', of: 'of',
+      noMatch: 'No elements match', noMatchSub: 'Try a different search, category, trigger, or tag.',
+      loadError: 'Could not load the library data. Please reload the page.',
+      saved: 'saved', noFav: 'No favorites yet',
+      noFavSub: 'Tap the heart on any element to save it here.', browseAll: 'Browse all elements',
+      shareFav: 'Share favorites', sharedFav: 'Shared favorites',
+      sharedNote: 'Someone shared these favorites with you. Your own favorites are unchanged.',
+      saveAllFav: 'Save all to my favorites', viewMyFav: 'View my favorites',
+      home: 'Home', previous: 'Previous', next: 'Next',
+      light: 'Light', dark: 'Dark', checkered: 'Checkered', fit: 'Fit', fullscreen: 'Fullscreen',
+      liveNote: 'Live preview — hover, click or type to try it.', howItWorks: 'How it works:',
+      wrap: 'Wrap', copy: 'Copy', copyAll: 'Copy all code', copyPrompt: 'Copy prompt',
+      downloadHtml: 'Download index.html', downloadZip: 'Download ZIP',
+      openNewTab: 'Open in new tab', viewOnGithub: 'View on GitHub', allInOne: 'All-in-one',
+      loadingCode: 'Loading code…', stageBg: 'Stage background', customColor: 'Custom stage colour',
+      notFound: 'Not found', notFoundSub: 'That page does not exist.',
+      copyConfig: 'Copy config', checkeredLabel: 'checkered'
+    },
+    bn: {
+      search: 'এলিমেন্ট খুঁজুন', all: 'সব', hover: 'হোভার', click: 'ক্লিক', loop: 'লুপ',
+      focus: 'ফোকাস', checked: 'চেকড', active: 'অ্যাক্টিভ', scroll: 'স্ক্রল', static: 'স্থির',
+      allTags: 'সব ট্যাগ', animations: 'অ্যানিমেশন', favorites: 'পছন্দের', library: 'লাইব্রেরি',
+      howToUse: 'কীভাবে ব্যবহার করবেন', how1: 'এলিমেন্ট ব্রাউজ করুন বা খুঁজুন।',
+      how2: 'কার্ড খুলে লাইভ প্রিভিউ দেখুন।', how3: 'HTML ও CSS কপি করুন।',
+      how4: 'আপনার প্রজেক্টে পেস্ট করুন।', useAi: 'AI এজেন্টের সঙ্গে ব্যবহার করুন',
+      footerBy: 'UI Design Library — তৈরি করেছেন', footerElements: 'এলিমেন্টগুলো',
+      footerMit: 'কমিউনিটির, MIT লাইসেন্স', footerRedesign: 'ইন্টারফেস নতুন করে সাজানো হয়েছে',
+      reset: 'রিসেট', copyCode: 'কোড কপি করুন', copied: 'কপি হয়েছে', copyFailed: 'কপি হয়নি',
+      prompt: 'প্রম্পট', open: 'খুলুন', getCode: 'কোড নিন', tapInteract: 'ছুঁয়ে চেষ্টা করুন',
+      interactive: 'ইন্টারঅ্যাক্টিভ', paused: 'থামানো', by: 'তৈরি করেছেন',
+      addFav: 'পছন্দে যোগ করুন', removeFav: 'পছন্দ থেকে সরান',
+      favorite: 'পছন্দে যোগ করুন', favorited: 'পছন্দে আছে',
+      heroTitle: 'কপি-পেস্ট করার মতো UI এলিমেন্টের ক্যাটালগ',
+      heroText: 'বাটন, লোডার, কার্ড, ফর্ম, টগলসহ আরও অনেক কিছু — প্রতিটিই আপনার ব্রাউজারে লাইভ চলছে। একটি এলিমেন্ট খুলুন, এর HTML ও CSS কপি করুন, আর আপনার প্রজেক্টে বসিয়ে দিন।',
+      elements: 'এলিমেন্ট', mitLicensed: 'MIT লাইসেন্স', pureHtml: 'শুধু HTML + CSS',
+      browseElements: 'এলিমেন্ট দেখুন', viewGithub: 'GitHub-এ দেখুন',
+      recentlyAdded: 'সম্প্রতি যোগ হয়েছে', recentSub: 'লাইব্রেরির সবচেয়ে নতুন কিউরেটেড ডিজাইন, নতুনগুলো আগে।',
+      addedOn: 'যোগ হয়েছে', fromCatalogue: 'ক্যাটালগ থেকে',
+      stripSub: 'কয়েকটি এলিমেন্ট, আপনার পেজে যেমন চলবে তেমনই চলছে। কোড কপি করতে একটিতে ক্লিক করুন।',
+      loadingPreviews: 'প্রিভিউ লোড হচ্ছে…',
+      step1T: 'খুঁজুন', step1: 'ক্যাটাগরি, ট্রিগার বা ট্যাগ দিয়ে এলিমেন্ট খুঁজুন, কার্ডেই লাইভ চেষ্টা করুন।',
+      step2T: 'কপি করুন', step2: 'এক ক্লিকে HTML ও CSS কপি করুন, অথবা AI টুলের জন্য তৈরি প্রম্পট কপি করুন।',
+      step3T: 'পেস্ট করুন', step3: 'আপনার প্রজেক্টে বসান এবং নিজের ডিজাইনের সঙ্গে রং মিলিয়ে নিন।',
+      browseTitle: 'এলিমেন্ট দেখুন', loading: 'লোড হচ্ছে…', allCategories: 'সব ক্যাটাগরি',
+      sortRandom: 'সাজানো: এলোমেলো', sortAz: 'সাজানো: A থেকে Z', sortCategory: 'সাজানো: ক্যাটাগরি অনুযায়ী',
+      loadMore: 'আরও দেখুন', showing: 'দেখানো হচ্ছে', of: 'এর মধ্যে',
+      noMatch: 'কোনো এলিমেন্ট মেলেনি', noMatchSub: 'অন্য সার্চ, ক্যাটাগরি, ট্রিগার বা ট্যাগ চেষ্টা করুন।',
+      loadError: 'লাইব্রেরির ডেটা লোড করা যায়নি। পেজটি রিলোড করুন।',
+      saved: 'সংরক্ষিত', noFav: 'এখনো পছন্দের কিছু নেই',
+      noFavSub: 'যেকোনো এলিমেন্টের হার্টে ছুঁয়ে এখানে সংরক্ষণ করুন।', browseAll: 'সব এলিমেন্ট দেখুন',
+      shareFav: 'পছন্দের তালিকা শেয়ার করুন', sharedFav: 'শেয়ার করা পছন্দের তালিকা',
+      sharedNote: 'কেউ এই পছন্দের তালিকাটি আপনার সঙ্গে শেয়ার করেছেন। আপনার নিজের তালিকা অপরিবর্তিত আছে।',
+      saveAllFav: 'সব আমার পছন্দে যোগ করুন', viewMyFav: 'আমার পছন্দের তালিকা দেখুন',
+      home: 'হোম', previous: 'আগেরটি', next: 'পরেরটি',
+      light: 'হালকা', dark: 'গাঢ়', checkered: 'চেকার্ড', fit: 'ফিট', fullscreen: 'ফুলস্ক্রিন',
+      liveNote: 'লাইভ প্রিভিউ — হোভার, ক্লিক বা টাইপ করে চেষ্টা করুন।', howItWorks: 'কীভাবে কাজ করে:',
+      wrap: 'র‍্যাপ', copy: 'কপি', copyAll: 'সব কোড কপি করুন', copyPrompt: 'প্রম্পট কপি করুন',
+      downloadHtml: 'index.html ডাউনলোড করুন', downloadZip: 'ZIP ডাউনলোড করুন',
+      openNewTab: 'নতুন ট্যাবে খুলুন', viewOnGithub: 'GitHub-এ দেখুন', allInOne: 'সব একসাথে',
+      loadingCode: 'কোড লোড হচ্ছে…', stageBg: 'স্টেজের পেছনের রং', customColor: 'নিজের পছন্দের স্টেজের রং',
+      notFound: 'পাওয়া যায়নি', notFoundSub: 'এই পেজটি নেই।',
+      copyConfig: 'কনফিগ কপি করুন', checkeredLabel: 'চেকার্ড'
+    }
+  };
+  var CAT_BN = {
+    'buttons': 'বাটন', 'loaders': 'লোডার', 'cards': 'কার্ড', 'toggle-switches': 'টগল সুইচ',
+    'inputs': 'ইনপুট', 'forms': 'ফর্ম', 'checkboxes': 'চেকবক্স', 'patterns': 'প্যাটার্ন',
+    'radio-buttons': 'রেডিও বাটন', 'tooltips': 'টুলটিপ', 'notifications': 'নোটিফিকেশন'
+  };
+  var lang = 'en';
+  try { if (localStorage.getItem('uilib-lang') === 'bn') lang = 'bn'; } catch (e) {}
+  function t(k) { return (STRINGS[lang] && STRINGS[lang][k]) || STRINGS.en[k] || k; }
+  /* Translate the static chrome in index.html (data-i18n hooks). */
+  function applyStaticLang() {
+    document.documentElement.lang = lang === 'bn' ? 'bn' : 'en';
+    document.querySelectorAll('[data-i18n]').forEach(function (n) { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function (n) { n.placeholder = t(n.dataset.i18nPh); });
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (n) { n.setAttribute('aria-label', t(n.dataset.i18nAria)); });
+    var lb = $('#langBtn');
+    if (lb) lb.textContent = lang === 'bn' ? 'English' : 'বাংলা';
   }
 
   var view = $('#view');
@@ -325,14 +440,14 @@
   function favButtonHTML(rec) {
     var on = isFav(rec.id);
     return '<button class="fav-btn" type="button" aria-pressed="' + on + '" aria-label="' +
-      (on ? 'Remove from favorites' : 'Add to favorites') + '">' + icon('heart') + '</button>';
+      (on ? t('removeFav') : t('addFav')) + '">' + icon('heart') + '</button>';
   }
   /* Sync a heart button's glyph/label to its state. Labelled buttons
      (preview page, class fav-btn-text) keep their text. */
   function syncFavButton(btn, on) {
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? 'Remove from favorites' : 'Add to favorites');
-    if (btn.classList.contains('fav-btn-text')) btn.innerHTML = icon('heart') + (on ? 'Favorited' : 'Favorite');
+    btn.setAttribute('aria-label', on ? t('removeFav') : t('addFav'));
+    if (btn.classList.contains('fav-btn-text')) btn.innerHTML = icon('heart') + (on ? t('favorited') : t('favorite'));
   }
   /* Wire a heart button: toggles the favorite, never navigates and never
      activates the card's tap-to-interact shield (stopPropagation keeps
@@ -346,10 +461,10 @@
     });
   }
 
-  function triggerLabel(t) {
-    return { 'auto-loop': 'Loop', 'hover': 'Hover', 'click': 'Click', 'focus': 'Focus', 'checked': 'Checked', 'active': 'Active', 'scroll': 'Scroll', 'static': 'Static' }[t] || t;
+  function triggerLabel(tr) {
+    var k = { 'auto-loop': 'loop' }[tr] || tr; return STRINGS.en[k] ? t(k) : tr;
   }
-  function catLabel(c) { return c === 'all' ? 'elements' : c.replace(/-/g, ' '); }
+  function catLabel(c) { return c === 'all' ? t('elements') : catName(c).toLowerCase(); }
 
   function applyFilters(list) {
     var q = filters.q.trim().toLowerCase();
@@ -393,7 +508,7 @@
     var ftb = $('#favTopBtn'); if (ftb) ftb.classList.toggle('active', parts[0] === 'favorites');
     if (parts.length === 0) { renderHome(); return; }
     if (parts[0] === 'browse') { renderBrowse(r.params); return; }
-    if (parts[0] === 'favorites') { renderFavorites(); return; }
+    if (parts[0] === 'favorites') { renderFavorites(r.params); return; }
     if (parts[0] === 'ai-agents') { renderAiAgents(); return; }
     if (parts.length >= 2 && CATEGORIES.indexOf(parts[0]) !== -1) { renderPreview(parts[0], parts[1], r.params); return; }
     renderNotFound();
@@ -401,7 +516,7 @@
   window.addEventListener('hashchange', route);
 
   function renderNotFound() {
-    view.innerHTML = '<div class="empty-state"><h1>Not found</h1><p>That page does not exist.</p><p><a class="btn" href="#/browse">Browse all elements</a></p></div>';
+    view.innerHTML = '<div class="empty-state"><h1>' + t('notFound') + '</h1><p>' + t('notFoundSub') + '</p><p><a class="btn" href="#/browse">' + t('browseAll') + '</a></p></div>';
     document.title = 'Not found — UI Design Library';
   }
 
@@ -411,9 +526,9 @@
     document.title = 'Use with AI agents — UI Design Library';
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
     view.innerHTML =
-      '<div class="crumb"><a href="#/">Home</a> / Use with AI agents</div>' +
+      '<div class="crumb"><a href="#/">' + t('home') + '</a> / ' + t('useAi') + '</div>' +
       '<section class="doc">' +
-        '<h1>Use with AI agents</h1>' +
+        '<h1>' + t('useAi') + '</h1>' +
         '<p>Give your AI coding assistant access to all 3,805 elements through the ' +
         '<a href="https://github.com/mr-10/ui-design-library/tree/main/mcp" target="_blank" rel="noopener">ui-design-library-mcp</a> ' +
         'server (npm package <code>ui-design-library-mcp</code>, free, no login, no API key). ' +
@@ -421,7 +536,7 @@
         '<h2>1. Add the server</h2>' +
         '<p>Copy this config into your client:</p>' +
         '<pre class="cfg" id="mcpCfg">' + esc(MCP_CONFIG) + '</pre>' +
-        '<p><button class="btn small" id="copyCfgBtn">' + icon('copy') + 'Copy config</button></p>' +
+        '<p><button class="btn small" id="copyCfgBtn">' + icon('copy') + t('copyConfig') + '</button></p>' +
         '<h3>Claude Desktop</h3><p>Paste it into your Claude Desktop config file (<code>claude_desktop_config.json</code>), then restart Claude Desktop.</p>' +
         '<h3>Claude Code</h3><p>Or run this once in your terminal:</p>' +
         '<pre class="cfg">claude mcp add ui-design-library -- npx -y ui-design-library-mcp</pre>' +
@@ -443,25 +558,55 @@
   }
 
   /* ---------- home ---------- */
+  /* Recently added: the curated designs, newest first. Dates are the
+     git commit dates each design folder was added; Uiverse elements
+     carry no per-element date in the data, so they are not listed here. */
+  var RECENT = [
+    { name: 'unslop', category: 'design-systems', folder: 'design-systems/unslop', added: '13 Dec 2026' },
+    { name: 'GradientDeck UI', category: 'design-systems', folder: 'design-systems/gradientdeck-ui', added: '13 Dec 2026' },
+    { name: 'Qine Design — Bottom Navigation', category: 'navigation', folder: 'navigation/qine-design-bottom-navigation', added: '3 Dec 2026' },
+    { name: 'eCommUIUX Admin Dashboard', category: 'dashboards', folder: 'dashboards/ecommuiux-admin-dashboard', added: '2 Dec 2026' }
+  ];
+  function renderRecent() {
+    var strip = $('#recentStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+    RECENT.forEach(function (d) {
+      var card = el(
+        '<a class="strip-card" href="' + REPO + '/tree/main/' + d.folder + '" target="_blank" rel="noopener">' +
+          '<img class="preview-img" src="' + d.folder + '/preview.png" alt="' + esc(d.name) + ' preview" loading="lazy">' +
+          '<div class="meta"><div class="name">' + esc(d.name) + '</div>' +
+          '<div class="by">' + esc(catName(d.category)) + '</div>' +
+          '<div class="added">' + t('addedOn') + ' ' + esc(d.added) + '</div></div>' +
+        '</a>');
+      strip.appendChild(card);
+    });
+  }
+
+
   function renderHome() {
     document.title = 'UI Design Library — 3,805 copy-paste UI elements';
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
     view.innerHTML =
       '<section class="hero">' +
-        '<h1>A catalogue of UI elements you can copy and paste</h1>' +
-        '<p>Buttons, loaders, cards, forms, toggles and more, each one running live in your browser. Open an element, copy its HTML and CSS, and drop it into your project.</p>' +
-        '<p class="hero-meta"><b id="homeTotal">…</b> elements · MIT licensed · Pure HTML + CSS</p>' +
-        '<div class="hero-cta"><a class="btn primary" href="#/browse">Browse elements</a>' +
-        '<a class="btn" href="https://github.com/mr-10/ui-design-library" target="_blank" rel="noopener">View on GitHub</a></div>' +
+        '<h1>' + t('heroTitle') + '</h1>' +
+        '<p>' + t('heroText') + '</p>' +
+        '<p class="hero-meta"><b id="homeTotal">…</b> ' + t('elements') + ' · ' + t('mitLicensed') + ' · ' + t('pureHtml') + '</p>' +
+        '<div class="hero-cta"><a class="btn primary" href="#/browse">' + t('browseElements') + '</a>' +
+        '<a class="btn" href="https://github.com/mr-10/ui-design-library" target="_blank" rel="noopener">' + t('viewGithub') + '</a></div>' +
       '</section>' +
-      '<h2 class="strip-title">From the catalogue</h2>' +
-      '<p class="strip-sub">A few elements, running as they will in your page. Open one to copy its code.</p>' +
-      '<div class="strip" id="strip"><p class="tree-loading">Loading previews…</p></div>' +
+      '<h2 class="strip-title">' + t('recentlyAdded') + '</h2>' +
+      '<p class="strip-sub">' + t('recentSub') + '</p>' +
+      '<div class="strip" id="recentStrip"></div>' +
+      '<h2 class="strip-title">' + t('fromCatalogue') + '</h2>' +
+      '<p class="strip-sub">' + t('stripSub') + '</p>' +
+      '<div class="strip" id="strip"><p class="tree-loading">' + t('loadingPreviews') + '</p></div>' +
       '<div class="steps">' +
-        '<div class="step"><span class="num">01</span><h3>Browse</h3><p>Find an element by category, trigger or tag, and try it live on the card.</p></div>' +
-        '<div class="step"><span class="num">02</span><h3>Copy</h3><p>Copy the HTML and CSS in one click, or copy a ready-made prompt for your AI tool.</p></div>' +
-        '<div class="step"><span class="num">03</span><h3>Paste</h3><p>Drop it into your project and adjust the colors to match your own design.</p></div>' +
+        '<div class="step"><span class="num">01</span><h3>' + t('step1T') + '</h3><p>' + t('step1') + '</p></div>' +
+        '<div class="step"><span class="num">02</span><h3>' + t('step2T') + '</h3><p>' + t('step2') + '</p></div>' +
+        '<div class="step"><span class="num">03</span><h3>' + t('step3T') + '</h3><p>' + t('step3') + '</p></div>' +
       '</div>';
+    renderRecent();
     loadManifest().then(function (m) {
       var t = $('#homeTotal'); if (t) t.textContent = m.total.toLocaleString('en-US');
     });
@@ -477,7 +622,7 @@
           '<a class="strip-card" href="#/' + rec.category + '/' + rec.id + '">' +
             '<div class="preview"></div>' +
             '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
-            '<div class="by">by ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div></div>' +
+            '<div class="by">' + t('by') + ' ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div></div>' +
           '</a>');
         strip.appendChild(card);
         attachPreview(card.querySelector('.preview'), rec);
@@ -513,7 +658,7 @@
           var cardEl = en.target;
           if (activeCard === cardEl) deactivateCard(cardEl);
           holder._frame.remove(); holder._frame = null;
-          if (!holder.querySelector('.ph')) holder.appendChild(el('<div class="ph">Paused</div>'));
+          if (!holder.querySelector('.ph')) holder.appendChild(el('<div class="ph">' + t('paused') + '</div>'));
         }
       });
     }, { rootMargin: '200px' });
@@ -576,25 +721,25 @@
     if (params.get('sort')) filters.sort = params.get('sort');
     syncTopbar();
     view.innerHTML =
-      '<div class="browse-head"><h1>Browse elements</h1><span class="result-count" id="resultCount">Loading…</span></div>' +
+      '<div class="browse-head"><h1>' + t('browseTitle') + '</h1><span class="result-count" id="resultCount">' + t('loading') + '</span></div>' +
       '<div class="browse-controls">' +
-        '<select id="catSelect" aria-label="Filter by category"><option value="all">All categories</option>' +
+        '<select id="catSelect" aria-label="Filter by category"><option value="all">' + t('allCategories') + '</option>' +
           CATEGORIES.map(function (c) { return '<option value="' + c + '">' + catName(c) + '</option>'; }).join('') +
         '</select>' +
         '<select id="sortSelect" aria-label="Sort elements">' +
-          '<option value="random">Sort: Random</option><option value="az">Sort: A to Z</option><option value="category">Sort: by category</option>' +
+          '<option value="random">' + t('sortRandom') + '</option><option value="az">' + t('sortAz') + '</option><option value="category">' + t('sortCategory') + '</option>' +
         '</select>' +
       '</div>' +
       '<div class="grid" id="grid"></div>' +
       '<div class="sentinel" id="sentinel"></div>' +
-      '<div class="load-more-wrap"><button class="btn" id="loadMore">Load more</button></div>';
+      '<div class="load-more-wrap"><button class="btn" id="loadMore">' + t('loadMore') + '</button></div>';
     $('#catSelect').value = filters.category;
     loadManifest().then(function (m) {
       var sel = $('#catSelect'); if (!sel) return;
       var counts = {};
       m.categories.forEach(function (c) { counts[c.name] = c.count; });
       Array.prototype.forEach.call(sel.options, function (o) {
-        if (o.value === 'all') o.textContent = 'All categories (' + m.total.toLocaleString('en-US') + ')';
+        if (o.value === 'all') o.textContent = t('allCategories') + ' (' + m.total.toLocaleString('en-US') + ')';
         else if (counts[o.value] != null) o.textContent = catName(o.value) + ' (' + counts[o.value].toLocaleString('en-US') + ')';
       });
     });
@@ -632,7 +777,7 @@
     browse.gen = (browse.gen || 0) + 1;
     var gen = browse.gen;
     grid.innerHTML = '';
-    count.textContent = 'Loading…';
+    count.textContent = t('loading');
     var needAll = filters.q || filters.category === 'all';
     var ready = needAll ? loadAllCategories() : loadCategory(filters.category);
     ready.then(function () {
@@ -645,13 +790,13 @@
     }).catch(function () {
       if (gen !== browse.gen) return;
       browse.loading = false;
-      count.textContent = 'Could not load the library data. Please reload the page.';
+      count.textContent = t('loadError');
     });
   }
   function updateCount() {
     var count = $('#resultCount');
     if (!count) return;
-    count.textContent = 'Showing ' + browse.shown + ' of ' + browse.results.length.toLocaleString('en-US') + ' ' + catLabel(filters.category);
+    count.textContent = t('showing') + ' ' + browse.shown + ' ' + t('of') + ' ' + browse.results.length.toLocaleString('en-US') + ' ' + catLabel(filters.category);
   }
   /* Build one grid card with the standard behaviour: shield + tap to
      activate on the preview, footer navigates to the preview page, and
@@ -661,16 +806,17 @@
   function createCard(rec, onFavToggle) {
     var card = el(
       '<article class="card" tabindex="0" role="link" aria-label="' + esc(rec.name) + ' — ' + esc(rec.category) + ' element, open preview">' +
-        '<div class="preview"><div class="ph">Paused</div>' +
-          '<div class="shield"><span class="hint">Tap to interact</span></div>' +
-          '<span class="active-badge">Interactive</span>' +
-          '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">' + icon('code') + 'Get code</a></div>' +
+        '<div class="preview"><div class="ph">' + t('paused') + '</div>' +
+          '<div class="shield"><span class="hint">' + t('tapInteract') + '</span></div>' +
+          '<span class="active-badge">' + t('interactive') + '</span>' +
+          '<a class="get-code" href="#/' + rec.category + '/' + rec.id + '" tabindex="-1">' + icon('code') + t('getCode') + '</a></div>' +
         '<div class="meta"><div class="name">' + esc(rec.name) + '</div>' +
-        '<div class="by">by ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div>' +
+        '<div class="by">' + t('by') + ' ' + esc(rec.author) + ' · ' + esc(catName(rec.category)) + '</div>' +
         '<div class="meta-row"><span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
         '<span class="meta-actions">' + favButtonHTML(rec) +
-        '<button class="btn small prompt-btn" type="button" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + 'Prompt</button>' +
-        '<button class="btn small open-btn" type="button">Open' + icon('open') + '</button></span></div></div>' +
+        '<button class="btn small copy-code-btn" type="button" title="' + t('copyCode') + '">' + icon('code') + t('copy') + '</button>' +
+        '<button class="btn small prompt-btn" type="button" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + t('prompt') + '</button>' +
+        '<button class="btn small open-btn" type="button">' + t('open') + icon('open') + '</button></span></div></div>' +
       '</article>');
     /* Preview area: tap to activate (interact), never navigates.
        Footer / Open button: navigate to the preview page. */
@@ -687,6 +833,13 @@
     if (favBtn) wireFavButton(favBtn, rec, onFavToggle);
     var promptBtn = card.querySelector('.prompt-btn');
     if (promptBtn) wirePromptButton(promptBtn, rec);
+    var copyCodeBtn = card.querySelector('.copy-code-btn');
+    if (copyCodeBtn) copyCodeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      /* Same combined code the preview page's "Copy all code" offers:
+         the element's all-in-one index.html (HTML + CSS together). */
+      fetchText(rec.path + 'index.html').then(function (txt) { copyText(txt, copyCodeBtn); });
+    });
     var holder = card.querySelector('.preview');
     holder._rec = rec;
     cardObserver().observe(card);
@@ -694,32 +847,63 @@
   }
 
   /* ---------- favorites view ---------- */
-  function renderFavorites() {
-    document.title = 'Favorites — UI Design Library';
+  function renderFavorites(params) {
+    /* Shared link: #/favorites?ids=id1,id2 — a read-only view of someone
+       else's list. It never overwrites the visitor's own favorites;
+       merging happens only via the explicit "Save all" button. */
+    var sharedIds = null;
+    if (params && params.get('ids')) {
+      sharedIds = params.get('ids').split(',').map(function (x) { return decodeURIComponent(x); }).filter(Boolean);
+      if (!sharedIds.length) sharedIds = null;
+    }
+    document.title = (sharedIds ? t('sharedFav') : t('favorites')) + ' — UI Design Library';
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
     view.innerHTML =
-      '<div class="browse-head"><h1>Favorites</h1><span class="result-count" id="favCount">Loading…</span></div>' +
+      '<div class="browse-head"><h1>' + (sharedIds ? t('sharedFav') : t('favorites')) + '</h1>' +
+      '<span class="result-count" id="favCount">' + t('loading') + '</span>' +
+      (sharedIds ? '' : '<span class="head-actions"><button class="btn small" id="shareFavBtn" type="button">' + icon('open') + t('shareFav') + '</button></span>') +
+      '</div>' +
+      (sharedIds ? '<div class="shared-note"><p>' + t('sharedNote') + '</p>' +
+        '<button class="btn small" id="saveSharedBtn" type="button">' + icon('heart') + t('saveAllFav') + '</button>' +
+        '<a class="btn small" href="#/favorites">' + t('viewMyFav') + '</a></div>' : '') +
       '<div class="grid" id="grid"></div>';
+    var shareBtn = $('#shareFavBtn');
+    if (shareBtn) shareBtn.addEventListener('click', function () {
+      var ids = Array.from(favSet).map(encodeURIComponent).join(',');
+      copyText(location.origin + location.pathname + '#/favorites?ids=' + ids, shareBtn);
+    });
     document.querySelectorAll('.tree-row').forEach(function (r) { r.classList.remove('active'); });
     var fr = $('#sideFavRow'); if (fr) fr.classList.add('active');
     var grid = $('#grid');
     var countEl = $('#favCount');
     loadAllCategories().then(function () {
-      var favs = allElements().filter(function (e) { return isFav(e.id); });
-      /* Drop ids that no longer exist in the data, so the count stays honest. */
-      var found = {};
-      favs.forEach(function (e) { found[e.id] = true; });
-      var pruned = false;
-      Array.from(favSet).forEach(function (id) { if (!found[id]) { favSet.delete(id); pruned = true; } });
-      if (pruned) { saveFavs(); updateFavBadges(); }
-      /* Keep the order the visitor saved them in. */
+      var wanted = sharedIds || Array.from(favSet);
+      var favs = allElements().filter(function (e) { return wanted.indexOf(e.id) !== -1; });
+      if (!sharedIds) {
+        /* Drop ids that no longer exist in the data, so the count stays honest. */
+        var found = {};
+        favs.forEach(function (e) { found[e.id] = true; });
+        var pruned = false;
+        Array.from(favSet).forEach(function (id) { if (!found[id]) { favSet.delete(id); pruned = true; } });
+        if (pruned) { saveFavs(); updateFavBadges(); }
+      } else {
+        var saveBtn = $('#saveSharedBtn');
+        if (saveBtn) saveBtn.addEventListener('click', function () {
+          favs.forEach(function (e) { favSet.add(e.id); });
+          saveFavs(); updateFavBadges();
+          saveBtn.innerHTML = icon('check') + t('copied');
+          grid.querySelectorAll('.fav-btn').forEach(function (b) { syncFavButton(b, true); });
+        });
+      }
+      /* Keep the order the ids were saved / shared in. */
       var order = {};
-      Array.from(favSet).forEach(function (id, i) { order[id] = i; });
+      wanted.forEach(function (id, i) { order[id] = i; });
       favs.sort(function (a, b) { return (order[a.id] || 0) - (order[b.id] || 0); });
       if (!favs.length) { showFavEmpty(); return; }
       var frag = document.createDocumentFragment();
       favs.forEach(function (rec) {
         var card = createCard(rec, function (on) {
+          if (sharedIds) return; // shared view: toggling never removes cards
           if (on) return; // only un-favorite removes the card here
           cardObserver().unobserve(card);
           if (activeCard === card) deactivateCard(card);
@@ -732,15 +916,15 @@
       grid.appendChild(frag);
       updateFavCount();
     }).catch(function () {
-      countEl.textContent = 'Could not load the library data. Please reload the page.';
+      countEl.textContent = t('loadError');
     });
     function updateFavCount() {
       var n = grid.querySelectorAll('.card').length;
-      countEl.textContent = n + (n === 1 ? ' saved' : ' saved');
+      countEl.textContent = n + ' ' + t('saved');
     }
     function showFavEmpty() {
-      countEl.textContent = '0 saved';
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>No favorites yet</h2><p>Tap the heart on any element to save it here.</p><p><a class="btn" href="#/browse">Browse all elements</a></p></div>';
+      countEl.textContent = '0 ' + t('saved');
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>' + t('noFav') + '</h2><p>' + t('noFavSub') + '</p><p><a class="btn" href="#/browse">' + t('browseAll') + '</a></p></div>';
     }
   }
 
@@ -750,7 +934,7 @@
     var next = browse.results.slice(browse.shown, browse.shown + BATCH);
     var lm = $('#loadMore');
     if (!browse.results.length) {
-      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>No elements match</h2><p>Try a different search, category, trigger, or tag.</p></div>';
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><h2>' + t('noMatch') + '</h2><p>' + t('noMatchSub') + '</p></div>';
       updateCount();
       if (lm) lm.disabled = true;
       return;
@@ -831,7 +1015,7 @@
       window.__uilibPaused = p;
       if (!pauseBtn) return;
       pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
-      pauseBtn.innerHTML = icon(p ? 'play' : 'pause') + 'Animations';
+      pauseBtn.innerHTML = icon(p ? 'play' : 'pause') + t('animations');
       pauseBtn.title = p ? 'Resume all animations' : 'Pause all animations';
       postToAllFrames('setPaused', { paused: p });
     }
@@ -842,6 +1026,14 @@
     $('#menuBtn').addEventListener('click', openDrawer);
     $('#closeSidebar').addEventListener('click', closeDrawer);
     $('#scrim').addEventListener('click', closeDrawer);
+    var langBtn = $('#langBtn');
+    if (langBtn) langBtn.addEventListener('click', function () {
+      lang = lang === 'bn' ? 'en' : 'bn';
+      try { localStorage.setItem('uilib-lang', lang); } catch (e) {}
+      applyStaticLang();
+      buildTree();
+      route();
+    });
     $('#favTopBtn').addEventListener('click', function () { go('#/favorites'); });
     $('#sideFavRow').addEventListener('click', function () { go('#/favorites'); closeDrawer(); });
     updateFavBadges();
@@ -892,7 +1084,7 @@
           row.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (open && !kids._loaded) {
             kids._loaded = true;
-            kids.innerHTML = '<div class="tree-loading">Loading…</div>';
+            kids.innerHTML = '<div class="tree-loading">' + t('loading') + '</div>';
             loadCategory(c.name).then(function (d) {
               kids.innerHTML = '';
               d.elements.forEach(function (rec) { kids.appendChild(elementNode(rec)); });
@@ -969,14 +1161,14 @@
   function copyText(text, btn) {
     var done = function () {
       var old = btn.innerHTML;
-      btn.innerHTML = icon('check') + 'Copied';
+      btn.innerHTML = icon('check') + t('copied');
       setTimeout(function () { btn.innerHTML = old; }, 2000);
     };
     var fallback = function () {
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'Copy failed'; }
+      try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = t('copyFailed'); }
       ta.remove();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1129,43 +1321,51 @@
     var hasJs = rec.files.some(function (f) { return f.slice(-3) === '.js'; });
     var tabs = [['html', 'HTML'], ['css', 'CSS']];
     if (hasJs) tabs.push(['js', 'JS']);
-    tabs.push(['readme', 'README'], ['all', 'All-in-one']);
+    tabs.push(['readme', 'README'], ['all', t('allInOne')]);
     if (tabs.map(function (t) { return t[0]; }).indexOf(tab) === -1) tab = 'html';
     var prev = idx > 0 ? catData.elements[idx - 1] : null;
     var next = idx >= 0 && idx < catData.elements.length - 1 ? catData.elements[idx + 1] : null;
 
-    previewState = { rec: rec, catData: catData, idx: idx, bg: 'dark', fitMode: 'fit', tab: tab, iframe: null, files: {} };
+    var savedBg = loadStageBg();
+    previewState = { rec: rec, catData: catData, idx: idx, bg: savedBg.mode, bgColor: savedBg.color, fitMode: 'fit', tab: tab, iframe: null, files: {} };
 
     view.innerHTML =
-      '<div class="crumb"><a href="#/">Home</a> / <a href="#/browse?cat=' + rec.category + '">' + esc(catName(rec.category)) + '</a> / ' + esc(rec.name) + '</div>' +
+      '<div class="crumb"><a href="#/">' + t('home') + '</a> / <a href="#/browse?cat=' + rec.category + '">' + esc(catName(rec.category)) + '</a> / ' + esc(rec.name) + '</div>' +
       '<div class="preview-head"><h1>' + esc(rec.name) + '</h1>' +
         '<span class="badge ' + esc(rec.trigger) + '">' + esc(triggerLabel(rec.trigger)) + '</span>' +
-        '<span class="author">by ' + esc(rec.author) + '</span>' +
-        '<button class="btn small fav-btn-text" id="favBtn" type="button" aria-pressed="' + (isFav(rec.id) ? 'true' : 'false') + '">' + icon('heart') + (isFav(rec.id) ? 'Favorited' : 'Favorite') + '</button>' +
+        '<span class="author">' + t('by') + ' ' + esc(rec.author) + '</span>' +
+        '<button class="btn small fav-btn-text" id="favBtn" type="button" aria-pressed="' + (isFav(rec.id) ? 'true' : 'false') + '">' + icon('heart') + (isFav(rec.id) ? t('favorited') : t('favorite')) + '</button>' +
         '<span class="nav-arrows">' +
-          '<button class="btn small" id="prevBtn"' + (prev ? '' : ' disabled') + '>' + icon('prev') + 'Previous</button>' +
-          '<button class="btn small" id="nextBtn"' + (next ? '' : ' disabled') + '>Next' + icon('next') + '</button>' +
+          '<button class="btn small" id="prevBtn"' + (prev ? '' : ' disabled') + '>' + icon('prev') + t('previous') + '</button>' +
+          '<button class="btn small" id="nextBtn"' + (next ? '' : ' disabled') + '>' + t('next') + icon('next') + '</button>' +
         '</span></div>' +
       '<div class="preview-layout">' +
       '<div class="stage-wrap">' +
         '<div class="stage-toolbar">' +
-          '<button class="btn primary" id="resetBtn">' + icon('reset') + 'Reset</button>' +
+          '<button class="btn primary" id="resetBtn">' + icon('reset') + t('reset') + '</button>' +
           '<span class="spacer"></span>' +
-          '<span class="seg" id="bgSeg" role="group" aria-label="Stage background">' +
-            '<button data-bg="light">Light</button><button data-bg="dark" class="active">Dark</button><button data-bg="checkered">Checkered</button>' +
+          '<span class="seg" id="bgSeg" role="group" aria-label="' + t('stageBg') + '">' +
+            '<button data-bg="light">' + t('light') + '</button><button data-bg="dark">' + t('dark') + '</button><button data-bg="checkered">' + t('checkered') + '</button>' +
+          '</span>' +
+          '<span class="stage-swatches" id="stageSwatches" role="group" aria-label="' + t('stageBg') + '">' +
+            STAGE_SWATCHES.map(function (c) {
+              return '<button class="swatch" type="button" data-color="' + c + '" style="background:' + c + '" aria-label="' + c + '" title="' + c + '"></button>';
+            }).join('') +
+            '<label class="color-pick" title="' + t('customColor') + '">' + icon('code') +
+              '<input type="color" id="stageColor" value="#212121" aria-label="' + t('customColor') + '"></label>' +
           '</span>' +
           '<span class="seg" id="fitSeg" role="group" aria-label="Preview size">' +
-            '<button data-fit="fit" class="active">Fit</button><button data-fit="actual">100%</button>' +
+            '<button data-fit="fit" class="active">' + t('fit') + '</button><button data-fit="actual">100%</button>' +
           '</span>' +
-          '<button class="btn" id="fsBtn">' + icon('expand') + 'Fullscreen</button>' +
+          '<button class="btn" id="fsBtn">' + icon('expand') + t('fullscreen') + '</button>' +
         '</div>' +
-        '<div class="stage bg-dark" id="stage">' +
+        '<div class="stage" id="stage">' +
           '<div id="stageFrame" style="width:100%;height:100%"></div>' +
-          '<div class="stage-hex" id="stageHex">#212121</div>' +
+          '<div class="stage-hex" id="stageHex"></div>' +
         '</div>' +
         '<div class="stage-meta">' +
-          '<p class="live-note">Live preview — hover, click or type to try it.</p>' +
-          '<p><span class="label">How it works:</span> ' + esc(rec.description) + ' ' + esc(rec.howItWorks) + '</p>' +
+          '<p class="live-note">' + t('liveNote') + '</p>' +
+          '<p><span class="label">' + t('howItWorks') + '</span> ' + esc(rec.description) + ' ' + esc(rec.howItWorks) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="code-block">' +
@@ -1174,21 +1374,22 @@
             tabs.map(function (t) { return '<button class="tab' + (t[0] === tab ? ' active' : '') + '" data-tab="' + t[0] + '" role="tab">' + t[1] + '</button>'; }).join('') +
           '</div>' +
           '<div class="code-actions">' +
-            '<label class="wrap-toggle"><input type="checkbox" id="wrapToggle"> Wrap</label>' +
-            '<button class="btn small" id="copyTabBtn">' + icon('copy') + 'Copy</button>' +
+            '<label class="wrap-toggle"><input type="checkbox" id="wrapToggle"> ' + t('wrap') + '</label>' +
+            '<button class="btn small" id="copyTabBtn">' + icon('copy') + t('copy') + '</button>' +
           '</div>' +
         '</div>' +
-        '<div class="code-view" id="codeView"><pre><code id="codeContent">Loading code…</code></pre></div>' +
+        '<div class="code-view" id="codeView"><pre><code id="codeContent">' + t('loadingCode') + '</code></pre></div>' +
       '</div>' +
       '</div>' +
       '<div class="preview-actions">' +
-        '<button class="btn primary" id="copyAllBtn">' + icon('copy') + 'Copy all code</button>' +
-        '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + 'Copy prompt</button>' +
-        '<button class="btn" id="dlBtn">' + icon('download') + 'Download index.html</button>' +
-        '<button class="btn" id="openBtn">' + icon('open') + 'Open in new tab</button>' +
-        '<a class="btn" id="ghBtn" href="' + REPO + '/tree/main/' + rec.path + '" target="_blank" rel="noopener">View on GitHub' + icon('open') + '</a>' +
+        '<button class="btn primary" id="copyAllBtn">' + icon('copy') + t('copyAll') + '</button>' +
+        '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + t('copyPrompt') + '</button>' +
+        '<button class="btn" id="dlBtn">' + icon('download') + t('downloadHtml') + '</button>' +
+        '<button class="btn" id="dlZipBtn">' + icon('download') + t('downloadZip') + '</button>' +
+        '<button class="btn" id="openBtn">' + icon('open') + t('openNewTab') + '</button>' +
+        '<a class="btn" id="ghBtn" href="' + REPO + '/tree/main/' + rec.path + '" target="_blank" rel="noopener">' + t('viewOnGithub') + icon('open') + '</a>' +
       '</div>' +
-      '<p class="credit">By <strong>' + esc(rec.author) + '</strong> · Original on <a href="' + esc(rec.link) + '" target="_blank" rel="noopener">Uiverse.io</a> · MIT License — free for personal and commercial use.</p>';
+      '<p class="credit">' + t('by') + ' <strong>' + esc(rec.author) + '</strong> · Original on <a href="' + esc(rec.link) + '" target="_blank" rel="noopener">Uiverse.io</a> · MIT License — free for personal and commercial use.</p>';
 
     if (prev) $('#prevBtn').addEventListener('click', function () { go('#/' + rec.category + '/' + prev.id); });
     if (next) $('#nextBtn').addEventListener('click', function () { go('#/' + rec.category + '/' + next.id); });
@@ -1198,6 +1399,7 @@
     var copyPromptBtn = $('#copyPromptBtn');
     if (copyPromptBtn) wirePromptButton(copyPromptBtn, rec);
 
+    applyStageBg();
     mountStageFrame();
     wirePreviewControls();
     wireMobileBar();
@@ -1251,6 +1453,47 @@
       x.classList.toggle('active', x.dataset.fit === st.fitMode);
     });
   }
+  /* Stage background: light / dark / checkered presets, preset swatches,
+     or any custom colour. Persisted per visitor in localStorage. */
+  var STAGE_SWATCHES = ['#ffffff', '#f7f4ee', '#e2efec', '#212121', '#0a1e3c'];
+  var STAGE_BG_KEY = 'uilib-stage-bg';
+  function loadStageBg() {
+    try {
+      var raw = localStorage.getItem(STAGE_BG_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && o.mode) return { mode: o.mode, color: o.color || '#212121' };
+      }
+    } catch (e) {}
+    return { mode: 'dark', color: '#212121' };
+  }
+  function saveStageBg() {
+    var st = previewState;
+    try { localStorage.setItem(STAGE_BG_KEY, JSON.stringify({ mode: st.bg, color: st.bgColor })); } catch (e) {}
+  }
+  function applyStageBg() {
+    var st = previewState, stage = $('#stage');
+    if (!st || !stage) return;
+    stage.classList.remove('bg-light', 'bg-dark', 'bg-checkered', 'bg-custom');
+    stage.style.background = '';
+    var hex = $('#stageHex');
+    if (st.bg === 'custom') {
+      stage.classList.add('bg-custom');
+      stage.style.background = st.bgColor;
+      if (hex) hex.textContent = st.bgColor;
+    } else {
+      stage.classList.add('bg-' + st.bg);
+      if (hex) hex.textContent = st.bg === 'dark' ? '#212121' : st.bg === 'light' ? '#ffffff' : t('checkeredLabel');
+    }
+    document.querySelectorAll('#bgSeg button').forEach(function (x) {
+      x.classList.toggle('active', x.dataset.bg === st.bg);
+    });
+    document.querySelectorAll('#stageSwatches .swatch').forEach(function (x) {
+      x.classList.toggle('active', st.bg === 'custom' && x.dataset.color === st.bgColor);
+    });
+    var picker = $('#stageColor');
+    if (picker && st.bg === 'custom') picker.value = st.bgColor;
+  }
   function wirePreviewControls() {
     var st = previewState;
     $('#resetBtn').addEventListener('click', function () { mountStageFrame(); });
@@ -1262,13 +1505,25 @@
     $('#bgSeg').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-bg]'); if (!b) return;
       st.bg = b.dataset.bg;
-      document.querySelectorAll('#bgSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
-      var stage = $('#stage');
-      stage.classList.remove('bg-light', 'bg-dark', 'bg-checkered');
-      stage.classList.add('bg-' + st.bg);
-      var hex = $('#stageHex');
-      if (hex) hex.textContent = st.bg === 'dark' ? '#212121' : st.bg === 'light' ? '#ffffff' : 'checkered';
+      saveStageBg();
+      applyStageBg();
       postToFrame('remeasure');
+    });
+    var swatches = $('#stageSwatches');
+    if (swatches) swatches.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-color]'); if (!b) return;
+      st.bg = 'custom';
+      st.bgColor = b.dataset.color;
+      saveStageBg();
+      applyStageBg();
+      postToFrame('remeasure');
+    });
+    var picker = $('#stageColor');
+    if (picker) picker.addEventListener('input', function () {
+      st.bg = 'custom';
+      st.bgColor = picker.value;
+      saveStageBg();
+      applyStageBg();
     });
     $('#fsBtn').addEventListener('click', function () {
       var stage = $('#stage');
@@ -1304,14 +1559,14 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
     var cv = $('#codeView');
     if (tab === 'readme') {
-      cv.innerHTML = '<div class="readme-view" id="readmeView">Loading…</div>';
+      cv.innerHTML = '<div class="readme-view" id="readmeView">' + t('loading') + '</div>';
       loadPreviewFiles().then(function () {
         var rv = $('#readmeView');
         if (rv) rv.innerHTML = renderMarkdown(st.files.readme || 'No README found.');
       });
       return;
     }
-    cv.innerHTML = '<pre><code id="codeContent">Loading code…</code></pre>';
+    cv.innerHTML = '<pre><code id="codeContent">' + t('loadingCode') + '</code></pre>';
     loadPreviewFiles().then(function () {
       var lang = tab === 'css' ? 'css' : tab === 'js' ? 'js' : 'html';
       var code = st.files[tab] || '';
@@ -1346,9 +1601,98 @@
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     };
+    var dz = $('#dlZipBtn');
+    if (dz) dz.onclick = function () { downloadZip(st.rec); };
     var ob = $('#openBtn');
     if (ob) ob.onclick = function () { window.open(st.rec.path + 'index.html', '_blank'); };
   }
+
+  /* ---------- download as ZIP (store-only, no dependencies) ----------
+     Minimal ZIP writer: uncompressed entries, CRC-32, UTF-8 names.
+     Works offline on GitHub Pages; no CDN library needed. */
+  var CRC_TABLE = null;
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = [];
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    var enc = new TextEncoder();
+    var chunks = [], central = [], offset = 0;
+    files.forEach(function (f) {
+      var name = enc.encode(f.name);
+      var data = enc.encode(f.text);
+      var crc = crc32(data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);
+      local.setUint16(4, 20, true);
+      local.setUint16(6, 0x0800, true); /* UTF-8 filename flag */
+      local.setUint16(8, 0, true);      /* store, no compression */
+      local.setUint32(14, crc, true);
+      local.setUint32(18, data.length, true);
+      local.setUint32(22, data.length, true);
+      local.setUint16(26, name.length, true);
+      chunks.push(new Uint8Array(local.buffer), name, data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);
+      cen.setUint16(4, 20, true);
+      cen.setUint16(6, 20, true);
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, data.length, true);
+      cen.setUint32(24, data.length, true);
+      cen.setUint16(28, name.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    var centralSize = central.reduce(function (a, c) { return a + c.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), { type: 'application/zip' });
+  }
+  function downloadZip(rec) {
+    var jsFile = rec.files.filter(function (f) { return f.slice(-3) === '.js'; })[0];
+    var jobs = [
+      fetchText(rec.path + 'index.html'),
+      fetchText(rec.path + 'styles.css').catch(function () { return ''; })
+    ];
+    if (jsFile) jobs.push(fetchText(rec.path + jsFile).catch(function () { return ''; }));
+    Promise.all(jobs).then(function (texts) {
+      var readme = '# ' + rec.name + '\n\n' +
+        '- Category: ' + rec.category + '\n' +
+        '- Author: ' + rec.author + '\n' +
+        '- Source: ' + (rec.link || '') + '\n' +
+        '- Library: https://mr-10.github.io/ui-design-library/#/' + rec.category + '/' + rec.id + '\n' +
+        '- License: MIT\n\n' +
+        (rec.description || '') + '\n\n' +
+        'Open index.html in a browser to see it running.\n';
+      var files = [
+        { name: rec.id + '/index.html', text: texts[0] },
+        { name: rec.id + '/styles.css', text: texts[1] }
+      ];
+      if (jsFile) files.push({ name: rec.id + '/' + jsFile, text: texts[2] });
+      files.push({ name: rec.id + '/README.md', text: readme });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(makeZip(files));
+      a.download = rec.id + '.zip';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+  }
+
   function copyAllCode(btn) {
     var st = previewState; if (!st) return;
     if (st.files.all) { copyText(st.files.all, btn); return; }
@@ -1390,6 +1734,7 @@
     if (e.key === 'ArrowRight' && st.idx >= 0 && st.idx < st.catData.elements.length - 1) { go('#/' + st.rec.category + '/' + st.catData.elements[st.idx + 1].id); }
   });
 
+  applyStaticLang();
   initTopbar();
   buildTree();
   loadOverrides().then(function () { route(); });
