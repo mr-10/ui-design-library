@@ -34,6 +34,9 @@
     pause: '<path d="M9 5v14M15 5v14"/>',
     play: '<path d="m7 4.5 12 7.5-12 7.5Z"/>',
     moon: '<path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2Z"/>',
+    shuffle: '<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>'
   };
   function icon(name) {
@@ -96,7 +99,12 @@
       openNewTab: 'Open in new tab', viewOnGithub: 'View on GitHub', allInOne: 'All-in-one',
       loadingCode: 'Loading code…', stageBg: 'Stage background', customColor: 'Custom stage colour',
       notFound: 'Not found', notFoundSub: 'That page does not exist.',
-      copyConfig: 'Copy config', checkeredLabel: 'checkered'
+      copyConfig: 'Copy config', checkeredLabel: 'checkered',
+      randomDesign: 'Random', sortZa: 'Sort: Z to A', favOnly: 'Favorites only',
+      density: 'Grid density', comfortable: 'Comfortable', compact: 'Compact',
+      recentlyViewed: 'Recently viewed', viewedSub: 'Elements you opened on this device, newest first.',
+      clearHistory: 'Clear history', copyVars: 'Copy CSS variables', noVars: 'No CSS variables',
+      shortcuts: 'Keyboard: / search, R random, F favorites, arrow keys previous/next in preview'
     },
     bn: {
       search: 'এলিমেন্ট খুঁজুন', all: 'সব', hover: 'হোভার', click: 'ক্লিক', loop: 'লুপ',
@@ -141,7 +149,12 @@
       openNewTab: 'নতুন ট্যাবে খুলুন', viewOnGithub: 'GitHub-এ দেখুন', allInOne: 'সব একসাথে',
       loadingCode: 'কোড লোড হচ্ছে…', stageBg: 'স্টেজের পেছনের রং', customColor: 'নিজের পছন্দের স্টেজের রং',
       notFound: 'পাওয়া যায়নি', notFoundSub: 'এই পেজটি নেই।',
-      copyConfig: 'কনফিগ কপি করুন', checkeredLabel: 'চেকার্ড'
+      copyConfig: 'কনফিগ কপি করুন', checkeredLabel: 'চেকার্ড',
+      randomDesign: 'এলোমেলো', sortZa: 'সাজানো: Z থেকে A', favOnly: 'শুধু পছন্দের',
+      density: 'গ্রিডের ঘনত্ব', comfortable: 'আরামদায়ক', compact: 'ঘন',
+      recentlyViewed: 'সম্প্রতি দেখা', viewedSub: 'এই ডিভাইসে আপনি যেসব এলিমেন্ট খুলেছেন, নতুনগুলো আগে।',
+      clearHistory: 'ইতিহাস মুছুন', copyVars: 'CSS ভ্যারিয়েবল কপি করুন', noVars: 'CSS ভ্যারিয়েবল নেই',
+      shortcuts: 'কীবোর্ড: / সার্চ, R এলোমেলো, F পছন্দের, প্রিভিউতে তীর চিহ্ন আগের/পরের'
     }
   };
   var CAT_BN = {
@@ -404,7 +417,9 @@
   }
 
   /* ---------- state / filters ---------- */
-  var filters = { category: 'all', trigger: 'all', tag: 'all', q: '', sort: 'random' };
+  var filters = { category: 'all', trigger: 'all', tag: 'all', q: '', sort: 'random', favOnly: false };
+  var density = 'comfortable';
+  try { if (localStorage.getItem('uilib-density') === 'compact') density = 'compact'; } catch (e) {}
   var browse = { results: [], shown: 0, loading: false };
   var BATCH = 24;
 
@@ -435,6 +450,29 @@
     var n = favSet.size;
     var tb = $('#favCountBadge'); if (tb) { tb.textContent = n; tb.hidden = n === 0; }
     var sb = $('#sideFavCount'); if (sb) { sb.textContent = n; sb.hidden = n === 0; }
+  }
+  /* ---------- recently viewed (per-visitor, browser only) ---------- */
+  var VIEWED_KEY = 'uilib-viewed';
+  function viewedList() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(VIEWED_KEY) || '[]');
+      return Array.isArray(arr) ? arr.filter(function (x) { return x && x.id && x.category; }) : [];
+    } catch (e) { return []; }
+  }
+  function recordViewed(rec) {
+    var list = viewedList().filter(function (x) { return x.id !== rec.id; });
+    list.unshift({ id: rec.id, category: rec.category, name: rec.name, author: rec.author });
+    try { localStorage.setItem(VIEWED_KEY, JSON.stringify(list.slice(0, 12))); } catch (e) {}
+  }
+  function clearViewed() { try { localStorage.removeItem(VIEWED_KEY); } catch (e) {} }
+  /* Open one random element from the whole catalogue. */
+  function goRandom() {
+    loadAllCategories().then(function () {
+      var all = allElements();
+      if (!all.length) return;
+      var rec = all[Math.floor(Math.random() * all.length)];
+      go('#/' + rec.category + '/' + rec.id);
+    });
   }
   /* Heart button markup for one element record. */
   function favButtonHTML(rec) {
@@ -472,6 +510,7 @@
       if (filters.category !== 'all' && e.category !== filters.category) return false;
       if (filters.trigger !== 'all' && e.trigger !== filters.trigger) return false;
       if (filters.tag !== 'all' && e.tags.indexOf(filters.tag) === -1) return false;
+      if (filters.favOnly && !favSet.has(e.id)) return false;
       if (q) {
         var hay = (e.name + ' ' + e.author + ' ' + e.category + ' ' + e.tags.join(' ') + ' ' + e.description).toLowerCase();
         var terms = q.split(/\s+/);
@@ -480,6 +519,7 @@
       return true;
     });
     if (filters.sort === 'az') out.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    else if (filters.sort === 'za') out.sort(function (a, b) { return b.name.localeCompare(a.name); });
     else if (filters.sort === 'category') out.sort(function (a, b) { return a.category === b.category ? a.name.localeCompare(b.name) : a.category.localeCompare(b.category); });
     else if (filters.sort === 'random') { // Uiverse default: reshuffle on every browse render
       for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = out[i]; out[i] = out[j]; out[j] = t; }
@@ -584,6 +624,24 @@
   }
 
 
+  function renderViewed() {
+    var wrap = $('#viewedWrap'), strip = $('#viewedStrip');
+    if (!wrap || !strip) return;
+    var list = viewedList();
+    if (!list.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    strip.innerHTML = '';
+    list.forEach(function (d) {
+      var card = el(
+        '<a class="strip-card" href="#/' + d.category + '/' + d.id + '">' +
+          '<div class="meta"><div class="name">' + esc(d.name) + '</div>' +
+          '<div class="by">' + t('by') + ' ' + esc(d.author || '') + ' \u00b7 ' + esc(catName(d.category)) + '</div></div>' +
+        '</a>');
+      strip.appendChild(card);
+    });
+    var cb = $('#clearViewedBtn');
+    if (cb) cb.addEventListener('click', function () { clearViewed(); renderViewed(); });
+  }
   function renderHome() {
     document.title = 'UI Design Library — 3,805 copy-paste UI elements';
     var mb = $('#mobilebar'); mb.hidden = true; mb.classList.remove('show');
@@ -595,6 +653,9 @@
         '<div class="hero-cta"><a class="btn primary" href="#/browse">' + t('browseElements') + '</a>' +
         '<a class="btn" href="https://github.com/mr-10/ui-design-library" target="_blank" rel="noopener">' + t('viewGithub') + '</a></div>' +
       '</section>' +
+      '<div id="viewedWrap" hidden><h2 class="strip-title">' + t('recentlyViewed') + '</h2>' +
+      '<p class="strip-sub">' + t('viewedSub') + ' <button class="btn small" id="clearViewedBtn" type="button">' + t('clearHistory') + '</button></p>' +
+      '<div class="strip" id="viewedStrip"></div></div>' +
       '<h2 class="strip-title">' + t('recentlyAdded') + '</h2>' +
       '<p class="strip-sub">' + t('recentSub') + '</p>' +
       '<div class="strip" id="recentStrip"></div>' +
@@ -607,6 +668,7 @@
         '<div class="step"><span class="num">03</span><h3>' + t('step3T') + '</h3><p>' + t('step3') + '</p></div>' +
       '</div>';
     renderRecent();
+    renderViewed();
     loadManifest().then(function (m) {
       var t = $('#homeTotal'); if (t) t.textContent = m.total.toLocaleString('en-US');
     });
@@ -719,6 +781,7 @@
     if (params.get('tag')) filters.tag = params.get('tag');
     if (params.get('q') !== null) filters.q = params.get('q');
     if (params.get('sort')) filters.sort = params.get('sort');
+    filters.favOnly = params.get('fav') === '1';
     syncTopbar();
     view.innerHTML =
       '<div class="browse-head"><h1>' + t('browseTitle') + '</h1><span class="result-count" id="resultCount">' + t('loading') + '</span></div>' +
@@ -727,10 +790,13 @@
           CATEGORIES.map(function (c) { return '<option value="' + c + '">' + catName(c) + '</option>'; }).join('') +
         '</select>' +
         '<select id="sortSelect" aria-label="Sort elements">' +
-          '<option value="random">' + t('sortRandom') + '</option><option value="az">' + t('sortAz') + '</option><option value="category">' + t('sortCategory') + '</option>' +
+          '<option value="random">' + t('sortRandom') + '</option><option value="az">' + t('sortAz') + '</option><option value="za">' + t('sortZa') + '</option><option value="category">' + t('sortCategory') + '</option>' +
         '</select>' +
+        '<button class="btn" id="favOnlyBtn" type="button" aria-pressed="' + filters.favOnly + '">' + icon('heart') + t('favOnly') + '</button>' +
+        '<button class="btn" id="densityBtn" type="button" aria-label="' + t('density') + '" title="' + t('density') + '">' + icon('grid') + '<span id="densityLabel">' + t(density) + '</span></button>' +
+        '<button class="btn" id="randomBtn" type="button">' + icon('shuffle') + t('randomDesign') + '</button>' +
       '</div>' +
-      '<div class="grid" id="grid"></div>' +
+      '<div class="grid' + (density === 'compact' ? ' compact' : '') + '" id="grid"></div>' +
       '<div class="sentinel" id="sentinel"></div>' +
       '<div class="load-more-wrap"><button class="btn" id="loadMore">' + t('loadMore') + '</button></div>';
     $('#catSelect').value = filters.category;
@@ -747,6 +813,23 @@
     $('#catSelect').addEventListener('change', function () { filters.category = this.value; updateBrowseUrl(); refreshBrowse(); });
     $('#sortSelect').addEventListener('change', function () { filters.sort = this.value; updateBrowseUrl(); refreshBrowse(); });
     $('#loadMore').addEventListener('click', renderBatch);
+    var foBtn = $('#favOnlyBtn');
+    if (foBtn) foBtn.addEventListener('click', function () {
+      filters.favOnly = !filters.favOnly;
+      foBtn.setAttribute('aria-pressed', filters.favOnly ? 'true' : 'false');
+      foBtn.classList.toggle('active', filters.favOnly);
+      updateBrowseUrl(); refreshBrowse();
+    });
+    if (foBtn && filters.favOnly) foBtn.classList.add('active');
+    var dBtn = $('#densityBtn');
+    if (dBtn) dBtn.addEventListener('click', function () {
+      density = density === 'compact' ? 'comfortable' : 'compact';
+      try { localStorage.setItem('uilib-density', density); } catch (e) {}
+      var g = $('#grid'); if (g) g.classList.toggle('compact', density === 'compact');
+      var dl = $('#densityLabel'); if (dl) dl.textContent = t(density);
+    });
+    var rBtn = $('#randomBtn');
+    if (rBtn) rBtn.addEventListener('click', goRandom);
     if (browse._sentinel) browse._sentinel.disconnect();
     var sent = new IntersectionObserver(function (es) {
       if (es[0].isIntersecting) renderBatch();
@@ -764,6 +847,7 @@
     if (filters.tag !== 'all') p.set('tag', filters.tag);
     if (filters.q) p.set('q', filters.q);
     if (filters.sort !== 'random') p.set('sort', filters.sort);
+    if (filters.favOnly) p.set('fav', '1');
     var h = '#/browse' + (p.toString() ? '?' + p.toString() : '');
     if (location.hash !== h) history.replaceState(null, '', h);
   }
@@ -778,7 +862,7 @@
     var gen = browse.gen;
     grid.innerHTML = '';
     count.textContent = t('loading');
-    var needAll = filters.q || filters.category === 'all';
+    var needAll = filters.q || filters.favOnly || filters.category === 'all';
     var ready = needAll ? loadAllCategories() : loadCategory(filters.category);
     ready.then(function () {
       if (gen !== browse.gen) return; // a newer refresh superseded this one
@@ -990,7 +1074,15 @@
     document.addEventListener('keydown', function (e) {
       var tag = (e.target.tagName || '').toLowerCase();
       var typing = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
-      if (e.key === '/' && !typing) { e.preventDefault(); searchInput.focus(); searchInput.select(); }
+      if (e.key === '/' && !typing) { e.preventDefault(); searchInput.focus(); searchInput.select(); return; }
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      var k = e.key.toLowerCase();
+      if (k === 'r') { e.preventDefault(); goRandom(); }
+      else if (k === 'f') { e.preventDefault(); go('#/favorites'); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        var btn = $(e.key === 'ArrowLeft' ? '#prevBtn' : '#nextBtn');
+        if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+      } else if (e.key === 'Escape') { closeDrawer(); }
     });
     var themeBtn = $('#themeBtn');
     function applyTheme(t) {
@@ -1035,6 +1127,8 @@
       route();
     });
     $('#favTopBtn').addEventListener('click', function () { go('#/favorites'); });
+    var rtBtn = $('#randomTopBtn');
+    if (rtBtn) rtBtn.addEventListener('click', goRandom);
     $('#sideFavRow').addEventListener('click', function () { go('#/favorites'); closeDrawer(); });
     updateFavBadges();
   }
@@ -1323,6 +1417,7 @@
     if (hasJs) tabs.push(['js', 'JS']);
     tabs.push(['readme', 'README'], ['all', t('allInOne')]);
     if (tabs.map(function (t) { return t[0]; }).indexOf(tab) === -1) tab = 'html';
+    recordViewed(rec);
     var prev = idx > 0 ? catData.elements[idx - 1] : null;
     var next = idx >= 0 && idx < catData.elements.length - 1 ? catData.elements[idx + 1] : null;
 
@@ -1384,6 +1479,7 @@
       '<div class="preview-actions">' +
         '<button class="btn primary" id="copyAllBtn">' + icon('copy') + t('copyAll') + '</button>' +
         '<button class="btn" id="copyPromptBtn" title="Copy an AI Studio-ready prompt for this design">' + icon('copy') + t('copyPrompt') + '</button>' +
+        '<button class="btn" id="copyVarsBtn" type="button">' + icon('code') + t('copyVars') + '</button>' +
         '<button class="btn" id="dlBtn">' + icon('download') + t('downloadHtml') + '</button>' +
         '<button class="btn" id="dlZipBtn">' + icon('download') + t('downloadZip') + '</button>' +
         '<button class="btn" id="openBtn">' + icon('open') + t('openNewTab') + '</button>' +
@@ -1398,6 +1494,23 @@
     if (favBtn) wireFavButton(favBtn, rec);
     var copyPromptBtn = $('#copyPromptBtn');
     if (copyPromptBtn) wirePromptButton(copyPromptBtn, rec);
+    var copyVarsBtn = $('#copyVarsBtn');
+    if (copyVarsBtn) copyVarsBtn.addEventListener('click', function () {
+      fetchText(rec.path + 'index.html').then(function (txt) {
+        var seen = {}, vars = [];
+        var re = /(--[\w-]+)\s*:\s*([^;{}]+);/g, m;
+        while ((m = re.exec(txt)) !== null) {
+          if (!seen[m[1]]) { seen[m[1]] = true; vars.push('  ' + m[1] + ': ' + m[2].trim() + ';'); }
+        }
+        if (!vars.length) {
+          var old = copyVarsBtn.innerHTML;
+          copyVarsBtn.innerHTML = icon('check') + t('noVars');
+          setTimeout(function () { copyVarsBtn.innerHTML = old; }, 2000);
+          return;
+        }
+        copyText(':root {\n' + vars.join('\n') + '\n}', copyVarsBtn);
+      });
+    });
 
     applyStageBg();
     mountStageFrame();

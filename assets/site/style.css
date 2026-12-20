@@ -564,3 +564,13 @@ html[data-theme="dark"] .tok-num { color: #e8b06a; }
   font-family: var(--mono); font-size: 12px; color: var(--muted);
   font-variant-numeric: tabular-nums; margin-top: 2px;
 }
+
+/* ---------- feature update: density, fav-only, viewed ---------- */
+.grid.compact { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; }
+.grid.compact .card .meta { padding: 10px 12px 12px; }
+.grid.compact .card .name { font-size: 13px; }
+#favOnlyBtn.active { background: var(--fav-soft); border-color: var(--fav); color: var(--fav); }
+.browse-controls .btn[aria-pressed="true"] { font-weight: 600; }
+#viewedStrip .strip-card { min-width: 220px; }
+#clearViewedBtn { margin-left: 8px; vertical-align: middle; }
+@media (max-width: 720px) { .random-top-btn span { display: none; } }
